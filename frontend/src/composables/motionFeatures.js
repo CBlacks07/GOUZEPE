@@ -1,5 +1,5 @@
 // Fonctionnalités Motion chargées après le premier rendu (LazyMotion, voir App.vue).
-// domAnimation : animations, variants, sorties (AnimatePresence), survol / appui / focus / défilement.
-// Passer à domMax si on ajoute un jour le glisser-déposer ou les animations de layout.
-import { domAnimation } from 'motion-v'
-export default domAnimation
+// domMax : animations, variants, sorties (AnimatePresence), gestes ET animations de layout (layout / layoutId),
+// utilisées par la pastille de navigation et la pile de toasts.
+import { domMax } from 'motion-v'
+export default domMax

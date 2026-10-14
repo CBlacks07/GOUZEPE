@@ -7,14 +7,12 @@
         <span class="brand-text">{{ brand.name }}<span class="brand-sub">{{ brand.tagline }}</span></span>
       </RouterLink>
 
-      <nav class="pnav-links">
-        <RouterLink to="/" exact-active-class="on">Accueil</RouterLink>
-        <RouterLink to="/efootball" active-class="on">eFootball</RouterLink>
-        <RouterLink to="/tekken" active-class="on">Tekken</RouterLink>
-        <RouterLink to="/classements" active-class="on">Classements</RouterLink>
-        <RouterLink to="/palmares" active-class="on">Palmarès</RouterLink>
-        <RouterLink to="/records" active-class="on">Records</RouterLink>
-        <RouterLink to="/membres" active-class="on">Membres</RouterLink>
+      <nav ref="navEl" class="pnav-links">
+        <RouterLink v-for="l in LINKS" :key="l.to" :to="l.to" :class="{ on: isOn(l.to) }">{{ l.label }}</RouterLink>
+        <!-- Trait sous le lien actif : chaque page recrée la navigation, donc il repart de la position de la page précédente -->
+        <m.span v-if="pill" :key="'pill'" class="pnav-ul" aria-hidden="true"
+                :initial="{ x: pill.from.x, width: pill.from.w }" :animate="{ x: pill.to.x, width: pill.to.w }"
+                :transition="{ type: 'spring', stiffness: 380, damping: 32 }" />
       </nav>
 
       <div class="pnav-right">
@@ -41,13 +39,7 @@
     <!-- Menu mobile -->
     <Transition enter-active-class="animate-fade-in-down animate-duration-fast" leave-active-class="animate-fade-out animate-duration-faster">
       <div v-if="mobileOpen" class="pnav-mobile">
-        <RouterLink to="/" exact-active-class="on" @click="mobileOpen = false">Accueil</RouterLink>
-        <RouterLink to="/efootball" active-class="on" @click="mobileOpen = false">eFootball</RouterLink>
-        <RouterLink to="/tekken" active-class="on" @click="mobileOpen = false">Tekken</RouterLink>
-        <RouterLink to="/classements" active-class="on" @click="mobileOpen = false">Classements</RouterLink>
-        <RouterLink to="/palmares" active-class="on" @click="mobileOpen = false">Palmarès</RouterLink>
-        <RouterLink to="/records" active-class="on" @click="mobileOpen = false">Records</RouterLink>
-        <RouterLink to="/membres" active-class="on" @click="mobileOpen = false">Membres</RouterLink>
+        <RouterLink v-for="l in LINKS" :key="l.to" :to="l.to" :class="{ on: isOn(l.to) }" @click="mobileOpen = false">{{ l.label }}</RouterLink>
         <div class="pnav-mobile-sep"></div>
         <template v-if="auth.isValid">
           <RouterLink to="/profil" @click="mobileOpen = false">Mon espace</RouterLink>
@@ -72,6 +64,20 @@ import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
 import { useSiteSettings } from '@/stores/siteSettings'
 import { mediaUrl } from '@/composables/useAPI'
+import { m } from 'motion-v'
+
+// Dernière position du trait, gardée entre deux pages (le composant est recréé à chaque navigation)
+let lastPill = null
+
+const LINKS = [
+  { to: '/',           label: 'Accueil' },
+  { to: '/efootball',  label: 'eFootball' },
+  { to: '/tekken',     label: 'Tekken' },
+  { to: '/classements', label: 'Classements' },
+  { to: '/palmares',   label: 'Palmarès' },
+  { to: '/records',    label: 'Records' },
+  { to: '/membres',    label: 'Membres' },
+]
 
 const game = useGameStore()
 const auth = useAuthStore()
@@ -81,11 +87,31 @@ const site = useSiteSettings()
 const brand = computed(() => site.settings.brand)
 const logo = computed(() => mediaUrl(site.settings.brand.logo))
 
+// Lien actif : « / » seulement en exact, les autres aussi pour leurs sous-pages
+const isOn = (to) => {
+  const p = router.currentRoute.value.path
+  return to === '/' ? p === '/' : p === to || p.startsWith(to + '/')
+}
+
+const navEl = ref(null)
+const pill = ref(null)
+function placePill() {
+  const a = navEl.value?.querySelector('a.on')
+  if (!a || !a.offsetWidth) { pill.value = null; return }   // menu masqué (mobile) ou aucun lien actif
+  const to = { x: a.offsetLeft, w: a.offsetWidth }
+  pill.value = { from: lastPill || to, to }
+  lastPill = to
+}
+
 const mobileOpen = ref(false)
 watch(() => router.currentRoute.value.fullPath, () => { mobileOpen.value = false })
 
 function onKey(e) { if (e.key === 'Escape') mobileOpen.value = false }
-onMounted(() => window.addEventListener('keydown', onKey))
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  placePill()
+  document.fonts?.ready.then(placePill)   // les polices changent la largeur des liens
+})
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 function pick(g) {
@@ -111,11 +137,13 @@ function pick(g) {
 .brand-text { display: flex; flex-direction: column; line-height: 1; font-weight: 700; letter-spacing: .06em; }
 .brand-sub { font-size: .58rem; color: var(--muted); letter-spacing: .22em; margin-top: 2px; }
 
-.pnav-links { display: none; gap: 1.4rem; margin-left: 1rem; }
+.pnav-links { display: none; position: relative; gap: 1.4rem; margin-left: 1rem; }
 .pnav-links a { position: relative; padding: .3rem 0; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 600; font-family: var(--font-title); letter-spacing: .03em; transition: color .15s; }
 .pnav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.2rem; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
 .pnav-links a:hover, .pnav-links a.on { color: var(--accent-l); }
-.pnav-links a:hover::after, .pnav-links a.on::after { transform: scaleX(1); }
+.pnav-links a:hover::after { transform: scaleX(1); }
+.pnav-links a.on::after { display: none; }
+.pnav-ul { position: absolute; left: 0; bottom: -.2rem; width: 0; pointer-events: none; height: 2px; border-radius: 2px; background: var(--accent); }
 .pnav-links a:focus-visible, .gs-btn:focus-visible, .pnav-burger:focus-visible { outline: 2px solid var(--accent-l); outline-offset: 3px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .pnav-links a::after { transition: none; } }
 

@@ -1,10 +1,15 @@
 <template>
   <Teleport to="body">
     <div class="fixed bottom-4 right-4 z-200 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
-      <TransitionGroup enter-active-class="animate-slide-in-right animate-duration-fast" leave-active-class="animate-fade-out animate-duration-faster">
-        <div
+      <!-- popLayout : le toast qui part sort du flux, les autres glissent à leur nouvelle place (layout) -->
+      <AnimatePresence mode="popLayout">
+        <m.div
           v-for="t in toasts"
           :key="t.id"
+          layout
+          :initial="{ opacity: 0, x: 48, scale: 0.96 }"
+          :animate="{ opacity: 1, x: 0, scale: 1 }"
+          :exit="{ opacity: 0, x: 24, scale: 0.96, transition: { duration: 0.15 } }"
           :class="['pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-xl text-sm',
                    toastClass(t.type)]"
         >
@@ -13,13 +18,14 @@
           <button @click="dismiss(t.id)" class="opacity-60 hover:opacity-100 transition-opacity shrink-0">
             <XIcon class="w-3.5 h-3.5" />
           </button>
-        </div>
-      </TransitionGroup>
+        </m.div>
+      </AnimatePresence>
     </div>
   </Teleport>
 </template>
 
 <script setup>
+import { AnimatePresence, m } from 'motion-v'
 import { useToast } from '@/composables/useToast'
 import { CheckCircleIcon, XCircleIcon, InfoIcon, XIcon } from 'lucide-vue-next'
 

@@ -1,6 +1,10 @@
 <template>
   <!-- Desktop : colonne fixe -->
-  <aside class="adm-side" aria-label="Navigation admin">
+  <aside ref="sideEl" class="adm-side" aria-label="Navigation admin">
+    <!-- Fond du lien actif : la barre est recréée à chaque page, il repart de la position de la page précédente -->
+    <m.span v-if="pill" class="adm-pill" aria-hidden="true"
+            :initial="{ y: pill.from.y, height: pill.from.h }" :animate="{ y: pill.to.y, height: pill.to.h }"
+            :transition="{ type: 'spring', stiffness: 380, damping: 34 }" />
     <RouterLink :to="ADMIN_HOME.to" class="adm-link adm-home" :class="{ on: active?.to === ADMIN_HOME.to }">
       <component :is="ADMIN_HOME.icon" class="w-4 h-4" /> {{ ADMIN_HOME.label }}
     </RouterLink>
@@ -58,6 +62,10 @@ import { RouterLink, useRoute } from 'vue-router'
 import { GlobeIcon, ChevronDownIcon } from 'lucide-vue-next'
 import { ADMIN_HOME, ADMIN_GROUPS, bestMatch } from '@/composables/useNavigation'
 import { useMembershipNotif } from '@/composables/useMembershipNotif'
+import { m } from 'motion-v'
+
+// Dernière position du fond actif, gardée entre deux pages (le composant est recréé à chaque navigation)
+let lastPill = null
 
 const route = useRoute()
 const { pendingCount } = useMembershipNotif()
@@ -70,6 +78,17 @@ const currentGroup = computed(() => {
   return ADMIN_GROUPS.find((g) => g.links.some((l) => l.to === a.to))?.title || 'Admin'
 })
 const totalBadge = computed(() => pendingCount.value)
+
+const sideEl = ref(null)
+const pill = ref(null)
+function placePill() {
+  const a = sideEl.value?.querySelector('a.on')
+  if (!a || !a.offsetHeight) { pill.value = null; return }   // barre masquée (mobile) ou aucun lien actif
+  const to = { y: a.offsetTop, h: a.offsetHeight }
+  pill.value = { from: lastPill || to, to }
+  lastPill = to
+}
+onMounted(placePill)
 
 // Menu : fermé après navigation, au clic extérieur et avec Échap
 const menuOpen = ref(false)
@@ -108,7 +127,9 @@ onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); docum
   transition: color .15s, background-color .15s;
 }
 .adm-link:hover { color: var(--text); background: color-mix(in srgb, var(--border) 22%, transparent); }
-.adm-link.on { color: var(--accent-l); background: color-mix(in srgb, var(--accent) 15%, transparent); font-weight: 600; }
+.adm-link { position: relative; z-index: 1; }
+.adm-link.on { color: var(--accent-l); font-weight: 600; }
+.adm-pill { position: absolute; top: 0; left: .75rem; right: .75rem; z-index: 0; border-radius: .55rem; background: color-mix(in srgb, var(--accent) 15%, transparent); pointer-events: none; }
 .adm-home { font-weight: 600; }
 .adm-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
 
