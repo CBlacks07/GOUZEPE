@@ -13,11 +13,27 @@ export const fadeUp = {
   transition: ease,
 }
 
-// Apparition au défilement de la page (une seule fois)
-export const revealOnScroll = {
-  initial: { opacity: 0, y: 22 },
+// Apparition au défilement : se joue une fois, avec une courbe douce (et non liée à la position, comme l'ancien .reveal-scroll CSS)
+export const easeScroll = { duration: 0.75, ease: [0.22, 1, 0.36, 1] }
+const inView = { once: true, amount: 0.2, margin: '0px 0px -6% 0px' }
+const revealFrom = (x, y) => ({
+  initial: { opacity: 0, x, y },
+  whileInView: { opacity: 1, x: 0, y: 0 },
+  inViewOptions: inView,
+  transition: easeScroll,
+})
+export const revealOnScroll = revealFrom(0, 28)   // montée + fondu
+export const revealLeft = revealFrom(-70, 0)      // arrive de la gauche
+export const revealRight = revealFrom(70, 0)      // arrive de la droite
+
+// Retard progressif pour une grille qui défile (i = position dans la rangée)
+export const staggerScroll = (i, step = 0.09) => ({ ...easeScroll, delay: Math.min(i * step, 0.45) })
+
+// Ligne de liste : apparition quand elle entre à l'écran (et pas dès le chargement de la page)
+export const rowReveal = {
+  initial: { opacity: 0, y: 14 },
   whileInView: { opacity: 1, y: 0 },
-  inViewOptions: { once: true, amount: 0.2 },
+  inViewOptions: { once: true, amount: 0.3 },
   transition: ease,
 }
 

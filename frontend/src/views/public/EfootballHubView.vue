@@ -35,7 +35,7 @@
       </div>
 
       <div v-if="champions.length" class="champ-row">
-        <m.div v-bind="fadeUp" :transition="stagger(i)" v-for="(c, i) in champions" :key="c.div" class="champ-card">
+        <m.div v-bind="rowReveal" :transition="stagger(i)" v-for="(c, i) in champions" :key="c.div" class="champ-card">
           <TrophyIcon class="champ-crown-icon" />
           <div><span class="champ-div">Champion {{ c.div }}</span><strong>{{ c.id }}</strong></div>
         </m.div>
@@ -45,7 +45,7 @@
         <div v-for="b in boards" :key="b.div" class="mini-board">
           <div class="mini-head">{{ b.div }} — Top {{ b.rows.length }}</div>
           <EmptyState v-if="!b.rows.length" compact title="Classement à venir" hint="Le top s'affichera dès la première journée confirmée de la saison." />
-          <m.div v-bind="fadeUp" :transition="stagger(i)" v-for="(r, i) in b.rows" :key="r.id" class="mini-row">
+          <m.div v-bind="rowReveal" :transition="stagger(i)" v-for="(r, i) in b.rows" :key="r.id" class="mini-row">
             <span class="mini-rank">{{ i + 1 }}</span>
             <span class="mini-name">{{ r.id }}</span>
             <span class="mini-pts">{{ r.PTS }} pts</span>
@@ -85,7 +85,7 @@
 
 <script setup>
 import { m } from 'motion-v'
-import { fadeUp, stagger } from '@/composables/useMotionPresets'
+import { rowReveal, stagger } from '@/composables/useMotionPresets'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()

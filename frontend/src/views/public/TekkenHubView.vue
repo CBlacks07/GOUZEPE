@@ -53,7 +53,7 @@
             <RouterLink to="/tekken/classement" class="mini-link">Tout voir</RouterLink>
           </div>
           <EmptyState v-if="!season.length" compact title="Classement à venir" hint="Il démarre avec la première journée terminée." />
-          <m.div v-bind="fadeUp" :transition="stagger(i)" v-for="(r, i) in season.slice(0, 5)" :key="r.player_id || r.name" class="mini-row">
+          <m.div v-bind="rowReveal" :transition="stagger(i)" v-for="(r, i) in season.slice(0, 5)" :key="r.player_id || r.name" class="mini-row">
             <span class="mini-rank">{{ r.rank }}</span>
             <span class="mini-name">{{ r.name }}</span>
             <span v-if="r.titles" class="mini-titles"><TrophyIcon class="w-3 h-3 inline" style="color:#eab308" /> {{ r.titles }}</span>
@@ -67,7 +67,7 @@
             <RouterLink to="/classements" class="mini-link">Tout voir</RouterLink>
           </div>
           <EmptyState v-if="!ladder.length" compact title="Ladder vide" hint="Un joueur y entre après son premier duel ou match de tournoi." />
-          <m.div v-bind="fadeUp" :transition="stagger(i)" v-for="(p, i) in ladder.slice(0, 5)" :key="p.player_id" class="mini-row">
+          <m.div v-bind="rowReveal" :transition="stagger(i)" v-for="(p, i) in ladder.slice(0, 5)" :key="p.player_id" class="mini-row">
             <span class="mini-rank">{{ i + 1 }}</span>
             <span class="podium-avatar sm">
               <img v-if="p.profile_pic_url" :src="resolveUrl(p.profile_pic_url)" :alt="p.name" />
@@ -104,7 +104,7 @@
     <section v-if="duels.length" class="section">
       <div class="section-head"><h2>Derniers duels</h2><p>Les affrontements récents, ELO en jeu.</p></div>
       <div class="duels-list">
-        <m.article v-bind="fadeUp" :transition="stagger(i)" v-for="(d, i) in duels.slice(0, 8)" :key="d.id" class="duel-card">
+        <m.article v-bind="rowReveal" :transition="stagger(i)" v-for="(d, i) in duels.slice(0, 8)" :key="d.id" class="duel-card">
           <div class="duel-date">{{ fmtDate(d.played_at) }}</div>
           <div class="duel-match">
             <span :class="{ winner: d.winner_id === d.p1_id }">{{ d.p1_name }}</span>
@@ -148,7 +148,7 @@
 
 <script setup>
 import { m } from 'motion-v'
-import { fadeUp, stagger } from '@/composables/useMotionPresets'
+import { rowReveal, stagger } from '@/composables/useMotionPresets'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useAuthStore } from '@/stores/auth'
 const auth = useAuthStore()

@@ -4,46 +4,100 @@
     <PublicNav />
 
     <!-- ── Hero ── -->
-    <section id="top" class="hero">
-      <div class="hero-bg fx-hero-bg mask-b-from-70%" aria-hidden="true">
+    <section id="top" ref="heroEl" class="hero">
+      <m.div class="hero-bg mask-b-from-70%" aria-hidden="true" :style="{ y: bgY, scale: bgScale }">
         <video ref="heroVideoEl" class="hero-video" :key="heroVideo" :src="heroVideo" autoplay muted loop playsinline preload="none" poster="/assets/fond.png"></video>
         <div class="hero-tint"></div>
-      </div>
+      </m.div>
 
-      <div class="hero-content fx-hero-content">
-        <div class="hero-badges">
-          <span class="hero-eyebrow animate-fade-in-down animate-duration-slow">{{ s.home.eyebrow }}</span>
-          <a v-if="liveTournament" href="#resultats" class="hero-live animate-zoom-in animate-delay-500 animate-duration-slow" @click="setFeed(liveTournament.game_type === 'tekken' ? 'tekken' : 'efoot')">
-            <span class="hero-live-dot"></span> En direct · {{ liveTournament.name }}
-          </a>
-        </div>
-        <h1 class="hero-title fx-shimmer bg-linear-to-r from-gz-text via-(--accent-l) to-gz-text bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(var(--accent-rgb),0.35)] animate-fade-in-up animate-delay-150 animate-duration-slower">{{ s.home.title }}</h1>
-        <p class="hero-lead animate-fade-in-up animate-delay-300 animate-duration-slower">{{ s.home.lead }}</p>
-        <div class="hero-cta animate-fade-in-up animate-delay-500 animate-duration-slower">
-          <RouterLink v-if="!auth.isValid" to="/inscription" class="btn-primary cta-lg fx-sweep">{{ s.home.ctaPrimary }}</RouterLink>
-          <RouterLink v-else to="/profil" class="btn-primary cta-lg fx-sweep">Mon espace</RouterLink>
-          <a href="#univers" class="btn cta-lg">{{ s.home.ctaSecondary }}</a>
+      <m.div class="hero-content" :style="{ y: contentY, opacity: contentOpacity }">
+        <div class="hero-main">
+          <div class="hero-badges">
+            <span class="hero-eyebrow animate-fade-in-down animate-duration-slow">{{ s.home.eyebrow }}</span>
+            <a v-if="liveTournament" href="#resultats" class="hero-live animate-zoom-in animate-delay-500 animate-duration-slow" @click="setFeed(liveTournament.game_type === 'tekken' ? 'tekken' : 'efoot')">
+              <span class="hero-live-dot"></span> En direct · {{ liveTournament.name }}
+            </a>
+          </div>
+          <h1 class="hero-title fx-shimmer bg-linear-to-r from-gz-text via-(--accent-l) to-gz-text bg-clip-text text-transparent drop-shadow-[0_8px_28px_rgba(var(--accent-rgb),0.35)] animate-fade-in-up animate-delay-150 animate-duration-slower">{{ s.home.title }}</h1>
+          <p class="hero-lead animate-fade-in-up animate-delay-300 animate-duration-slower">{{ s.home.lead }}</p>
+          <div class="hero-cta animate-fade-in-up animate-delay-500 animate-duration-slower">
+            <RouterLink v-if="!auth.isValid" to="/inscription" class="btn-primary cta-lg fx-sweep">{{ s.home.ctaPrimary }}</RouterLink>
+            <RouterLink v-else to="/profil" class="btn-primary cta-lg fx-sweep">Mon espace</RouterLink>
+            <a href="#univers" class="btn cta-lg">{{ s.home.ctaSecondary }}</a>
+          </div>
+
+          <div class="hero-stats animate-fade-in-up animate-delay-700 animate-duration-slower">
+            <div class="hstat"><span class="hstat-n tabular-nums">{{ playersShown }}</span><span class="hstat-l">Joueurs</span></div>
+            <div class="hstat"><span class="hstat-n tabular-nums">{{ tournamentsShown }}</span><span class="hstat-l">Tournois</span></div>
+            <div class="hstat"><span class="hstat-n">2</span><span class="hstat-l">Jeux</span></div>
+          </div>
         </div>
 
-        <div class="hero-stats animate-fade-in-up animate-delay-700 animate-duration-slower">
-          <div class="hstat"><span class="hstat-n tabular-nums">{{ playersShown }}</span><span class="hstat-l">Joueurs</span></div>
-          <div class="hstat"><span class="hstat-n tabular-nums">{{ tournamentsShown }}</span><span class="hstat-l">Tournois</span></div>
-          <div class="hstat"><span class="hstat-n">2</span><span class="hstat-l">Jeux</span></div>
-        </div>
+        <!-- Panneau flottant : derniere journee. Il remonte plus vite que le texte au defilement (parallax) -->
+        <m.div v-if="heroPanel" class="hero-panel" :style="{ y: panelY }"
+               :initial="{ opacity: 0, x: 70 }" :animate="{ opacity: 1, x: 0 }" :transition="{ duration: 0.9, delay: 0.55, ease: [0.22, 1, 0.36, 1] }">
+          <div class="hp-head"><span class="hp-dot"></span>Dernière journée<span class="hp-date">{{ fmtDate(latestDay.day) }}</span></div>
+          <div v-for="c in heroPanel.champs" :key="c.div" class="hp-champ">
+            <TrophyIcon class="hp-trophy" />
+            <span class="hp-champ-meta"><small>Champion {{ c.div }}</small><strong>{{ c.id }}</strong></span>
+          </div>
+          <template v-if="heroPanel.top.length">
+            <div class="hp-sep"></div>
+            <div class="hp-title">Top D1</div>
+            <div v-for="(r, i) in heroPanel.top" :key="r.id" class="hp-row">
+              <span class="hp-rank">{{ i + 1 }}</span><span class="hp-name">{{ r.id }}</span><span class="hp-pts">{{ r.PTS }} pts</span>
+            </div>
+          </template>
+          <RouterLink to="/efootball/journees" class="hp-link">Voir les journées <ArrowRightIcon class="w-3.5 h-3.5" /></RouterLink>
+        </m.div>
+</m.div>
+    </section>
+
+    <!-- ── Les deux univers ── -->
+    <section id="univers" class="section univers">
+      <m.div v-bind="revealOnScroll" class="section-head">
+        <h2>Deux univers, un seul club</h2>
+        <p>Choisis ton terrain de jeu.</p>
+      </m.div>
+
+      <div class="univers-grid">
+        <m.div v-bind="revealLeft">
+        <article v-tilt class="uni-card uni-efoot" @mouseenter="game.set('efoot')">
+          <ParallaxImage :src="mediaUrl(s.efoot.cardImage) || '/fonds/efootball-bg.png'" alt="eFootball" />
+          <div class="uni-body">
+            <span class="uni-tag">eFootball</span>
+            <h3>{{ s.efoot.cardTitle }}</h3>
+            <p>{{ s.efoot.cardText }}</p>
+            <RouterLink to="/efootball" class="btn-primary fx-sweep">Entrer <ArrowRightIcon class="w-4 h-4" /></RouterLink>
+          </div>
+        </article>
+        </m.div>
+
+        <m.div v-bind="revealRight">
+        <article v-tilt class="uni-card uni-tekken" @mouseenter="game.set('tekken')">
+          <ParallaxImage :src="mediaUrl(s.tekken.cardImage) || '/fonds/tekken-bg.png'" alt="Tekken" />
+          <div class="uni-body">
+            <span class="uni-tag tekken">Tekken</span>
+            <h3>{{ s.tekken.cardTitle }}</h3>
+            <p>{{ s.tekken.cardText }}</p>
+            <RouterLink to="/tekken" class="btn-primary fx-sweep">Découvrir <ArrowRightIcon class="w-4 h-4" /></RouterLink>
+          </div>
+        </article>
+        </m.div>
       </div>
     </section>
 
     <!-- ── Annonces du club ── -->
-    <section class="reveal-scroll section news-section">
+    <m.section v-bind="revealOnScroll" class="section news-section">
       <NewsAnnouncements />
-    </section>
+    </m.section>
 
     <!-- ── Compétition (eFootball / Tekken) ── -->
     <section id="resultats" class="section">
-      <div class="section-head">
+      <m.div v-bind="revealOnScroll" class="section-head">
         <h2>Compétition</h2>
         <p>Résultats &amp; tournois du club.</p>
-      </div>
+      </m.div>
 
       <div class="comp-tabs">
         <button :class="['ct', { on: feedGame === 'efoot' }]" @click="setFeed('efoot')">eFootball</button>
@@ -57,11 +111,11 @@
         <div class="res-grid">
           <!-- Champions -->
           <div class="champs-col">
-            <m.div v-if="latestDay?.champions?.d1?.id" v-bind="fadeUp" :transition="stagger(0)" class="champ-card">
+            <m.div v-if="latestDay?.champions?.d1?.id" v-bind="rowReveal" :transition="stagger(0)" class="champ-card">
               <TrophyIcon class="champ-crown-icon" />
               <div class="champ-meta"><span class="champ-div">Champion D1</span><strong>{{ latestDay.champions.d1.id }}</strong></div>
             </m.div>
-            <m.div v-if="latestDay?.champions?.d2?.id" v-bind="fadeUp" :transition="stagger(1)" class="champ-card">
+            <m.div v-if="latestDay?.champions?.d2?.id" v-bind="rowReveal" :transition="stagger(1)" class="champ-card">
               <TrophyIcon class="champ-crown-icon" />
               <div class="champ-meta"><span class="champ-div">Champion D2</span><strong>{{ latestDay.champions.d2.id }}</strong></div>
             </m.div>
@@ -73,7 +127,7 @@
           <div class="mini-board">
             <div class="mini-head">Top D1</div>
             <EmptyState v-if="!topD1.length" compact title="Classement à venir" hint="Il apparaîtra après la première journée confirmée." />
-            <m.div v-for="(r, i) in topD1" :key="r.id" v-bind="fadeUp" :transition="stagger(i)" class="mini-row">
+            <m.div v-for="(r, i) in topD1" :key="r.id" v-bind="rowReveal" :transition="stagger(i)" class="mini-row">
               <span class="mini-rank">{{ i + 1 }}</span>
               <span class="mini-name">{{ r.id }}</span>
               <span class="mini-pts">{{ r.PTS }} pts</span>
@@ -83,7 +137,7 @@
           <div class="mini-board">
             <div class="mini-head">Top D2</div>
             <EmptyState v-if="!topD2.length" compact title="Classement à venir" hint="Il apparaîtra après la première journée confirmée." />
-            <m.div v-for="(r, i) in topD2" :key="r.id" v-bind="fadeUp" :transition="stagger(i)" class="mini-row">
+            <m.div v-for="(r, i) in topD2" :key="r.id" v-bind="rowReveal" :transition="stagger(i)" class="mini-row">
               <span class="mini-rank">{{ i + 1 }}</span>
               <span class="mini-name">{{ r.id }}</span>
               <span class="mini-pts">{{ r.PTS }} pts</span>
@@ -93,7 +147,8 @@
 
         <h3 class="comp-sub" style="margin-top:2.25rem">Tournois</h3>
         <div v-if="tournaments.length" class="tourn-grid">
-          <article v-for="t in tournaments.slice(0, 6)" :key="t.id" v-spot class="tourn-card">
+          <m.div v-for="(t, i) in tournaments.slice(0, 6)" :key="t.id" v-bind="revealOnScroll" :transition="staggerScroll(i % 3)" class="tourn-wrap">
+          <article v-spot class="tourn-card">
             <div class="tourn-top">
               <span :class="['tourn-status', t.status === 'live' ? 'live' : '']">{{ t.status === 'live' ? 'En cours' : 'Terminé' }}</span>
               <span class="tourn-fmt">{{ formatLabel(t.format) }}</span>
@@ -104,6 +159,7 @@
               <span v-if="t.winner_name"><TrophyIcon class="w-3 h-3 inline" style="color:#eab308" /> {{ t.winner_name }}</span>
             </div>
           </article>
+          </m.div>
         </div>
         <EmptyState v-else title="Aucun tournoi pour le moment" hint="Les prochaines compétitions du club apparaîtront ici dès leur création." />
       </div>
@@ -115,7 +171,7 @@
         <div v-else class="mini-boards">
           <div class="mini-board" style="flex:1">
             <div class="mini-head">Ladder ELO</div>
-            <m.div v-for="(p, i) in tkLadder.slice(0, 5)" :key="p.player_id" v-bind="fadeUp" :transition="stagger(i)" class="mini-row">
+            <m.div v-for="(p, i) in tkLadder.slice(0, 5)" :key="p.player_id" v-bind="rowReveal" :transition="stagger(i)" class="mini-row">
               <span class="mini-rank">{{ i + 1 }}</span>
               <span class="mini-name">{{ p.name }}</span>
               <span class="mini-pts">{{ p.elo }} ELO</span>
@@ -125,7 +181,7 @@
 
         <h3 class="comp-sub" style="margin-top:2.25rem">Derniers duels</h3>
         <div v-if="tkDuels.length" class="tk-duels-feed">
-          <m.article v-for="(d, i) in tkDuels.slice(0, 6)" :key="d.id" v-bind="fadeUp" :transition="stagger(i)" class="tk-duel-row">
+          <m.article v-for="(d, i) in tkDuels.slice(0, 6)" :key="d.id" v-bind="rowReveal" :transition="stagger(i)" class="tk-duel-row">
             <span class="tk-duel-date">{{ fmtDateShort(d.played_at) }}</span>
             <span :class="{ 'tk-duel-winner': d.winner_id === d.p1_id }">{{ d.p1_name }}</span>
             <span class="tk-duel-score">{{ d.score_p1 }} - {{ d.score_p2 }}</span>
@@ -141,47 +197,14 @@
       </Transition>
     </section>
 
-    <!-- ── Les deux univers ── -->
-    <section id="univers" class="section univers">
-      <div class="section-head">
-        <h2>Deux univers, un seul club</h2>
-        <p>Choisis ton terrain de jeu.</p>
-      </div>
-
-      <div class="univers-grid">
-        <div class="fx-in-left">
-        <article v-tilt class="uni-card uni-efoot" @mouseenter="game.set('efoot')">
-          <img class="uni-media" :src="mediaUrl(s.efoot.cardImage) || '/fonds/efootball-bg.png'" alt="eFootball" loading="lazy" />
-          <div class="uni-body">
-            <span class="uni-tag">eFootball</span>
-            <h3>{{ s.efoot.cardTitle }}</h3>
-            <p>{{ s.efoot.cardText }}</p>
-            <RouterLink to="/efootball" class="btn-primary fx-sweep">Entrer <ArrowRightIcon class="w-4 h-4" /></RouterLink>
-          </div>
-        </article>
-        </div>
-
-        <div class="fx-in-right">
-        <article v-tilt class="uni-card uni-tekken" @mouseenter="game.set('tekken')">
-          <img class="uni-media" :src="mediaUrl(s.tekken.cardImage) || '/fonds/tekken-bg.png'" alt="Tekken" loading="lazy" />
-          <div class="uni-body">
-            <span class="uni-tag tekken">Tekken</span>
-            <h3>{{ s.tekken.cardTitle }}</h3>
-            <p>{{ s.tekken.cardText }}</p>
-            <RouterLink to="/tekken" class="btn-primary fx-sweep">Découvrir <ArrowRightIcon class="w-4 h-4" /></RouterLink>
-          </div>
-        </article>
-        </div>
-      </div>
-    </section>
-
     <!-- ── Découvrir le club ── -->
-    <section class="reveal-scroll section discover">
-      <div class="section-head">
+    <m.section v-bind="revealOnScroll" class="section discover">
+      <m.div v-bind="revealOnScroll" class="section-head">
         <h2>Découvre le club</h2>
         <p>Champions, records et membres — explore ce que le club a déjà accompli.</p>
-      </div>
+      </m.div>
       <div class="discover-grid">
+        <m.div v-bind="revealOnScroll" :transition="staggerScroll(0)" class="discover-wrap">
         <RouterLink to="/palmares" v-tilt class="discover-card">
           <TrophyIcon class="discover-ic" />
           <span class="discover-label">Palmarès</span>
@@ -189,7 +212,9 @@
           <p v-else class="discover-detail">L'historique des champions de chaque saison</p>
           <span class="discover-link">Voir le palmarès <ArrowRightIcon class="w-3.5 h-3.5" /></span>
         </RouterLink>
+        </m.div>
 
+        <m.div v-bind="revealOnScroll" :transition="staggerScroll(1)" class="discover-wrap">
         <RouterLink to="/records" v-tilt class="discover-card">
           <ZapIcon class="discover-ic" />
           <span class="discover-label">Records</span>
@@ -197,22 +222,25 @@
           <p v-else class="discover-detail">Les performances qui marquent l'histoire du club</p>
           <span class="discover-link">Voir les records <ArrowRightIcon class="w-3.5 h-3.5" /></span>
         </RouterLink>
+        </m.div>
 
+        <m.div v-bind="revealOnScroll" :transition="staggerScroll(2)" class="discover-wrap">
         <RouterLink to="/membres" v-tilt class="discover-card">
           <UsersIcon class="discover-ic" />
           <span class="discover-label">Membres</span>
           <p class="discover-detail">{{ stats.players !== '—' ? stats.players + ' membre(s) actif(s)' : 'La communauté qui fait vivre le club' }}</p>
           <span class="discover-link">Voir l'annuaire <ArrowRightIcon class="w-3.5 h-3.5" /></span>
         </RouterLink>
+        </m.div>
       </div>
-    </section>
+    </m.section>
 
     <!-- ── CTA final ── -->
-    <section v-if="!auth.isValid" class="reveal-scroll section join-band">
+    <m.section v-bind="revealOnScroll" v-if="!auth.isValid" class="section join-band">
       <h2>Prêt à rejoindre la communauté ?</h2>
       <p>Crée ta demande d'adhésion et entre dans la compétition.</p>
       <RouterLink to="/inscription" class="btn-primary cta-lg fx-glow fx-sweep">Devenir membre</RouterLink>
-    </section>
+    </m.section>
 
     <PublicFooter />
 
@@ -234,8 +262,20 @@ import { useSiteSettings } from '@/stores/siteSettings'
 import { resolveBaseURL, mediaUrl } from '@/composables/useAPI'
 import { useHeroVideo } from '@/composables/useHeroVideo'
 import { vTilt, vSpot, useCountUp } from '@/composables/useFx'
-import { m } from 'motion-v'
-import { fadeUp, stagger } from '@/composables/useMotionPresets'
+import ParallaxImage from '@/components/ui/ParallaxImage.vue'
+import { m, useScroll, useTransform, useReducedMotion } from 'motion-v'
+import { rowReveal, stagger, revealOnScroll, revealLeft, revealRight, staggerScroll } from '@/composables/useMotionPresets'
+
+// ── Heros : plusieurs couches qui defilent a des vitesses differentes ──
+const heroEl = ref(null)
+const reduceMotion = useReducedMotion()
+const { scrollYProgress: heroP } = useScroll({ target: heroEl, offset: ['start start', 'end start'] })
+const still = reduceMotion.value
+const bgY = useTransform(heroP, [0, 1], still ? ['0%', '0%'] : ['0%', '26%'])         // le fond recule
+const bgScale = useTransform(heroP, [0, 1], still ? [1, 1] : [1, 1.12])
+const contentY = useTransform(heroP, [0, 1], still ? ['0%', '0%'] : ['0%', '-12%'])    // le texte monte un peu
+const contentOpacity = useTransform(heroP, [0, 0.75], still ? [1, 1] : [1, 0])
+const panelY = useTransform(heroP, [0, 1], still ? ['0%', '0%'] : ['0%', '-34%'])     // le panneau monte plus vite : profondeur
 
 const heroVideoEl = ref(null)
 useHeroVideo(heroVideoEl)
@@ -262,6 +302,12 @@ const stats       = ref({ players: '—', tournaments: '—' })
 // Les chiffres du héros comptent de 0 jusqu'à leur valeur à l'arrivée des données
 const playersShown     = useCountUp(computed(() => stats.value.players))
 const tournamentsShown = useCountUp(computed(() => stats.value.tournaments))
+const heroPanel = computed(() => {
+  const ch = latestDay.value?.champions || {}
+  const champs = ['d1', 'd2'].filter(k => ch[k]?.id).map(k => ({ div: k.toUpperCase(), id: ch[k].id }))
+  const top = topD1.value.slice(0, 3)
+  return champs.length || top.length ? { champs, top } : null
+})
 const tkLadder    = ref([])
 const tkDuels     = ref([])
 const discoverChampion = ref('')
@@ -379,7 +425,11 @@ onMounted(async () => {
     radial-gradient(70vw 60vh at 18% 12%, rgba(var(--accent-rgb), .28), transparent 60%),
     linear-gradient(180deg, rgba(3,8,22,.55), rgba(3,8,22,.9));
 }
-.hero-content { position: relative; z-index: 1; max-width: none; width: 100%; padding: 4rem clamp(1.25rem, 4vw, 4rem); }
+.hero-content { position: relative; z-index: 1; max-width: none; width: 100%; padding: 4rem clamp(1.25rem, 4vw, 4rem); display: grid; gap: 2.5rem; align-items: center; }
+.hero-main { min-width: 0; }
+.hero-panel { display: none; }
+.tourn-wrap, .discover-wrap { height: 100%; }
+.tourn-wrap > .tourn-card, .discover-wrap > .discover-card { height: 100%; }
 .hero-badges { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .hero-eyebrow { display: inline-block; font-family: var(--font-title); font-weight: 700; letter-spacing: .28em; text-transform: uppercase; font-size: .72rem; color: var(--accent-l); padding: .3rem .8rem; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 999px; }
 .hero-live {
@@ -402,6 +452,23 @@ onMounted(async () => {
 .hstat { display: flex; flex-direction: column; }
 .hstat-n { font-family: var(--font-title); font-weight: 700; font-size: 2rem; line-height: 1; color: var(--accent-l); }
 .hstat-l { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; margin-top: .3rem; }
+
+/* ── Panneau du heros ── */
+.hp-head { display: flex; align-items: center; gap: .5rem; font-family: var(--font-title); font-weight: 700; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-l); margin-bottom: .9rem; }
+.hp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: live-pulse 1.8s infinite; }
+.hp-date { margin-left: auto; color: var(--muted); letter-spacing: .04em; text-transform: none; font-weight: 500; }
+.hp-champ { display: flex; align-items: center; gap: .75rem; padding: .6rem 0; }
+.hp-trophy { width: 1.35rem; height: 1.35rem; color: #eab308; flex: none; }
+.hp-champ-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.hp-champ-meta small { font-size: .66rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.hp-champ-meta strong { font-family: var(--font-title); font-size: 1.15rem; letter-spacing: .02em; }
+.hp-sep { height: 1px; background: var(--border); margin: .6rem 0 .8rem; }
+.hp-title { font-family: var(--font-title); font-weight: 700; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+.hp-row { display: flex; align-items: center; gap: .7rem; padding: .3rem 0; font-size: .9rem; }
+.hp-rank { width: 1.2rem; text-align: center; font-family: var(--font-title); font-weight: 700; color: var(--accent-l); }
+.hp-name { flex: 1; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-pts { color: var(--muted); font-size: .8rem; }
+.hp-link { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; color: var(--accent-l); font-weight: 700; font-size: .82rem; text-decoration: none; }
 
 /* ── Sections ── */
 .section { max-width: none; padding: 4rem clamp(1.25rem, 4vw, 4rem); }
@@ -508,6 +575,13 @@ onMounted(async () => {
   .res-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (min-width: 1100px) {
+  .hero-content { grid-template-columns: minmax(0, 1.4fr) minmax(300px, .6fr); }
+  .hero-panel {
+    display: block; justify-self: end; width: 100%; max-width: 24rem; padding: 1.2rem 1.3rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-radius: 18px;
+    background: color-mix(in srgb, var(--card) 62%, transparent); backdrop-filter: blur(16px);
+    box-shadow: 0 30px 70px -30px rgba(var(--accent-rgb), .55);
+  }
   .lnav-links { display: flex; }
   .btn-login { display: inline-flex; }
   .tourn-grid { grid-template-columns: repeat(3, 1fr); }

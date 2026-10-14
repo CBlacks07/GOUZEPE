@@ -34,7 +34,7 @@
           <template v-if="activeGame === 'tekken'">
             <div v-if="!s.tekken?.podium?.length" class="season-empty">Pas encore de journée Tekken terminée.</div>
             <div v-else class="podium">
-              <m.div v-bind="fadeUp" :transition="stagger(i)" v-for="(p, i) in s.tekken.podium" :key="p.id || p.name" class="pod-row" :class="['pos-' + (i + 1)]">
+              <m.div v-bind="rowReveal" :transition="stagger(i)" v-for="(p, i) in s.tekken.podium" :key="p.id || p.name" class="pod-row" :class="['pos-' + (i + 1)]">
                 <span class="pod-medal">{{ i + 1 }}</span>
                 <div class="min-w-0 flex-1">
                   <div class="pod-name">{{ p.id || p.name }}</div>
@@ -50,7 +50,7 @@
 
           <div v-else-if="!s.podium.length" class="season-empty">Pas encore de joueur classé.</div>
           <div v-else class="podium">
-            <m.div v-bind="fadeUp" :transition="stagger(i)" v-for="(p, i) in s.podium" :key="p.id" class="pod-row" :class="['pos-' + (i + 1)]">
+            <m.div v-bind="rowReveal" :transition="stagger(i)" v-for="(p, i) in s.podium" :key="p.id" class="pod-row" :class="['pos-' + (i + 1)]">
               <span class="pod-medal">{{ ['1','2','3'][i] }}</span>
               <div class="min-w-0 flex-1">
                 <div class="pod-name">{{ p.id }}</div>
@@ -72,7 +72,7 @@
 
 <script setup>
 import { m } from 'motion-v'
-import { fadeUp, stagger } from '@/composables/useMotionPresets'
+import { rowReveal, stagger } from '@/composables/useMotionPresets'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { ref, onMounted } from 'vue'
 import { useGameStore } from '@/stores/game'
