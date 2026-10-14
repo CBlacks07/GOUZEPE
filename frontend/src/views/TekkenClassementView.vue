@@ -37,16 +37,16 @@
           </div>
         </div>
 
-        <div class="tkc-card overflow-x-auto">
+        <div class="tkc-card tbl-bleed overflow-x-auto">
           <table class="data-table text-sm w-full">
             <thead>
               <tr>
                 <th class="text-center w-10">#</th>
                 <th>Joueur</th>
-                <th class="text-center w-20">Journées</th>
+                <th class="text-center w-20 col-opt">Journées</th>
                 <th class="text-center w-16">Titres</th>
-                <th class="text-center w-14">V</th>
-                <th class="text-center w-14">D</th>
+                <th class="text-center w-14 col-opt">V</th>
+                <th class="text-center w-14 col-opt">D</th>
                 <th class="text-center w-16">Diff.</th>
                 <th class="text-center w-20">Points</th>
               </tr>
@@ -58,13 +58,13 @@
                   <RouterLink v-if="r.player_id" :to="`/joueur/${encodeURIComponent(r.player_id)}`" class="tkc-player">{{ r.name }}</RouterLink>
                   <span v-else>{{ r.name }}</span>
                 </td>
-                <td class="text-center">{{ r.journees }}</td>
+                <td class="text-center col-opt">{{ r.journees }}</td>
                 <td class="text-center">
                   <span v-if="r.titles" class="inline-flex items-center gap-1"><TrophyIcon class="w-3.5 h-3.5" style="color:#eab308" />{{ r.titles }}</span>
                   <span v-else style="color:var(--muted)">0</span>
                 </td>
-                <td class="text-center">{{ r.wins }}</td>
-                <td class="text-center">{{ r.losses }}</td>
+                <td class="text-center col-opt">{{ r.wins }}</td>
+                <td class="text-center col-opt">{{ r.losses }}</td>
                 <td class="text-center" style="color:var(--muted)">{{ r.rounds_diff > 0 ? '+' : '' }}{{ r.rounds_diff }}</td>
                 <td class="text-center font-bold">{{ r.points }}</td>
               </tr>

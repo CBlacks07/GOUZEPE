@@ -31,7 +31,7 @@
           </p>
         </div>
         <div v-if="!loading && !tekkenSeason.length" class="empty">Le championnat démarre avec la première journée terminée.</div>
-        <div v-else-if="!loading" class="overflow-x-auto tk-table-wrap mb-8">
+        <div v-else-if="!loading" class="overflow-x-auto tk-table-wrap tbl-bleed mb-8">
           <table class="tk-table">
             <thead>
               <tr><th>#</th><th>Joueur</th><th>Journées</th><th>Titres</th><th>Points</th></tr>
@@ -57,7 +57,7 @@
         </div>
         <SkeletonBlock v-if="loading" :count="8" />
         <EmptyState v-else-if="!tekkenLadder.length" title="Ladder Tekken vide" hint="Un joueur y entre après son premier duel ou match de tournoi." />
-        <div v-else class="overflow-x-auto tk-table-wrap">
+        <div v-else class="overflow-x-auto tk-table-wrap tbl-bleed">
           <table class="tk-table">
             <thead>
               <tr><th>#</th><th>Joueur</th><th>ELO</th><th>V</th><th>D</th><th>Série</th></tr>
@@ -94,7 +94,7 @@
 
         <SkeletonBlock v-if="loading" :count="8" />
         <EmptyState v-else-if="!classed.length" title="Aucun joueur classé" :hint="`Il faut au moins ${threshold} journée(s) jouée(s) pour apparaître au classement.`" />
-        <div v-else class="table-shell">
+        <div v-else class="table-shell tbl-bleed">
           <table class="data-table">
             <thead>
               <tr>

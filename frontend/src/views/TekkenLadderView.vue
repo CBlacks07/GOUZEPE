@@ -29,10 +29,10 @@
                 <th class="text-center">ELO</th>
                 <th class="text-center">V</th>
                 <th class="text-center">D</th>
-                <th class="text-center">%</th>
+                <th class="text-center col-opt">%</th>
                 <th class="text-center">Série</th>
-                <th class="text-center">Meilleure série</th>
-                <th class="text-center">Peak ELO</th>
+                <th class="text-center col-opt">Meilleure série</th>
+                <th class="text-center col-opt">Peak ELO</th>
               </tr>
             </thead>
             <tbody>
@@ -60,14 +60,14 @@
                 </td>
                 <td class="text-center text-gz-green font-semibold">{{ p.wins }}</td>
                 <td class="text-center text-gz-red font-semibold">{{ p.losses }}</td>
-                <td class="text-center text-gz-muted">{{ winRate(p) }}%</td>
+                <td class="text-center text-gz-muted col-opt">{{ winRate(p) }}%</td>
                 <td class="text-center">
                   <span :class="p.streak > 0 ? 'streak-win' : p.streak < 0 ? 'streak-loss' : 'text-gz-muted'">
                     {{ p.streak > 0 ? 'W' + p.streak : p.streak < 0 ? 'L' + Math.abs(p.streak) : '--' }}
                   </span>
                 </td>
-                <td class="text-center font-semibold">{{ p.best_streak }}</td>
-                <td class="text-center text-gz-muted">{{ p.peak_elo }}</td>
+                <td class="text-center font-semibold col-opt">{{ p.best_streak }}</td>
+                <td class="text-center text-gz-muted col-opt">{{ p.peak_elo }}</td>
               </tr>
             </tbody>
           </table>

@@ -81,20 +81,20 @@
 
         <!-- Table Classés -->
         <h3 class="text-base font-bold mb-3">Classés (≥ {{ threshold }} participation(s))</h3>
-        <div class="table-shell overflow-x-auto mb-8 reveal delay-2">
+        <div class="table-shell tbl-bleed overflow-x-auto mb-8 reveal delay-2">
           <table class="data-table">
             <thead>
               <tr>
                 <th class="text-center w-10">Rang</th>
                 <th>Nom</th>
-                <th class="text-center">ID</th>
+                <th class="text-center col-opt">ID</th>
                 <th class="text-center">Total</th>
-                <th class="text-center">Particip.</th>
+                <th class="text-center col-opt">Particip.</th>
                 <th class="text-center">Moyenne</th>
-                <th class="text-center">Titres D1</th>
-                <th class="text-center">Titres D2</th>
-                <th class="text-center">Équipes</th>
-                <th v-if="showWin" class="text-center">Vict. %</th>
+                <th class="text-center col-opt">Titres D1</th>
+                <th class="text-center col-opt">Titres D2</th>
+                <th class="text-center col-opt">Équipes</th>
+                <th v-if="showWin" class="text-center col-opt">Vict. %</th>
                 <th v-if="showForm" class="text-center">Forme</th>
               </tr>
             </thead>
@@ -124,9 +124,9 @@
                     </span>
                   </div>
                 </td>
-                <td class="text-center text-sm" style="color:var(--muted)">{{ row.id }}</td>
+                <td class="text-center text-sm col-opt" style="color:var(--muted)">{{ row.id }}</td>
                 <td class="text-center font-bold">{{ row.total }}</td>
-                <td class="text-center">
+                <td class="text-center col-opt">
                   <span>{{ row.participations }}</span>
                   <div class="w-16 h-1.5 rounded-full mx-auto mt-1 overflow-hidden" style="background:var(--border)">
                     <div class="h-full rounded-full" style="background:linear-gradient(90deg,var(--green),var(--blue))"
@@ -134,10 +134,10 @@
                   </div>
                 </td>
                 <td class="text-center">{{ (row.moyenne || 0).toFixed(2) }}</td>
-                <td class="text-center">{{ row.won_d1 ?? 0 }}</td>
-                <td class="text-center">{{ row.won_d2 ?? 0 }}</td>
-                <td class="text-center">{{ row.teams_used ?? 0 }}</td>
-                <td v-if="showWin" class="text-center" style="color:var(--muted)">{{ winPct(row) }}%</td>
+                <td class="text-center col-opt">{{ row.won_d1 ?? 0 }}</td>
+                <td class="text-center col-opt">{{ row.won_d2 ?? 0 }}</td>
+                <td class="text-center col-opt">{{ row.teams_used ?? 0 }}</td>
+                <td v-if="showWin" class="text-center col-opt" style="color:var(--muted)">{{ winPct(row) }}%</td>
                 <td v-if="showForm" class="text-center font-mono text-sm">
                   <span v-for="(c, ci) in formChars(row)" :key="ci"
                         :style="c === 'V' ? 'color:#22c55e;font-weight:700' : c === 'D' ? 'color:#ef4444' : 'color:var(--muted)'">
@@ -151,19 +151,19 @@
 
         <!-- Table Non Classés -->
         <h3 class="text-base font-bold mb-3">Non Classés (&lt; {{ threshold }} participation(s))</h3>
-        <div class="table-shell overflow-x-auto reveal delay-2">
+        <div class="table-shell tbl-bleed overflow-x-auto reveal delay-2">
           <table class="data-table" style="opacity:.8">
             <thead>
               <tr>
                 <th>Nom</th>
-                <th class="text-center">ID</th>
+                <th class="text-center col-opt">ID</th>
                 <th class="text-center">Total</th>
-                <th class="text-center">Particip.</th>
+                <th class="text-center col-opt">Particip.</th>
                 <th class="text-center">Moyenne</th>
-                <th class="text-center">Titres D1</th>
-                <th class="text-center">Titres D2</th>
-                <th class="text-center">Équipes</th>
-                <th v-if="showWin" class="text-center">Vict. %</th>
+                <th class="text-center col-opt">Titres D1</th>
+                <th class="text-center col-opt">Titres D2</th>
+                <th class="text-center col-opt">Équipes</th>
+                <th v-if="showWin" class="text-center col-opt">Vict. %</th>
                 <th v-if="showForm" class="text-center">Forme</th>
               </tr>
             </thead>
@@ -174,14 +174,14 @@
               </tr>
               <tr v-for="row in unclassedRows" :key="row.id">
                 <td class="text-sm">{{ row.name || row.id }}</td>
-                <td class="text-center text-sm" style="color:var(--muted)">{{ row.id }}</td>
+                <td class="text-center text-sm col-opt" style="color:var(--muted)">{{ row.id }}</td>
                 <td class="text-center">{{ row.total }}</td>
-                <td class="text-center">{{ row.participations }}</td>
+                <td class="text-center col-opt">{{ row.participations }}</td>
                 <td class="text-center">{{ (row.moyenne || 0).toFixed(2) }}</td>
-                <td class="text-center">{{ row.won_d1 ?? 0 }}</td>
-                <td class="text-center">{{ row.won_d2 ?? 0 }}</td>
-                <td class="text-center">{{ row.teams_used ?? 0 }}</td>
-                <td v-if="showWin" class="text-center" style="color:var(--muted)">{{ winPct(row) }}%</td>
+                <td class="text-center col-opt">{{ row.won_d1 ?? 0 }}</td>
+                <td class="text-center col-opt">{{ row.won_d2 ?? 0 }}</td>
+                <td class="text-center col-opt">{{ row.teams_used ?? 0 }}</td>
+                <td v-if="showWin" class="text-center col-opt" style="color:var(--muted)">{{ winPct(row) }}%</td>
                 <td v-if="showForm" class="text-center font-mono text-sm">
                   <span v-for="(c, ci) in formChars(row)" :key="ci"
                         :style="c === 'V' ? 'color:#22c55e' : c === 'D' ? 'color:#ef4444' : 'color:var(--muted)'">

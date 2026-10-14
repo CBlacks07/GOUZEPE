@@ -327,8 +327,8 @@
                     <th class="py-1 px-1 text-center">V</th>
                     <th class="py-1 px-1 text-center">N</th>
                     <th class="py-1 px-1 text-center">D</th>
-                    <th class="py-1 px-1 text-center">BM</th>
-                    <th class="py-1 px-1 text-center">BC</th>
+                    <th class="py-1 px-1 text-center col-opt">BM</th>
+                    <th class="py-1 px-1 text-center col-opt">BC</th>
                     <th class="py-1 px-1 text-center">Diff</th>
                     <th class="py-1 px-1 text-center font-bold">PTS</th>
                   </tr>
@@ -348,8 +348,8 @@
                     <td class="text-center py-1 px-1 font-medium" style="color:var(--green)">{{ r.V }}</td>
                     <td class="text-center py-1 px-1" style="color:var(--muted)">{{ r.N }}</td>
                     <td class="text-center py-1 px-1">{{ r.D }}</td>
-                    <td class="text-center py-1 px-1">{{ r.BP }}</td>
-                    <td class="text-center py-1 px-1">{{ r.BC }}</td>
+                    <td class="text-center py-1 px-1 col-opt">{{ r.BP }}</td>
+                    <td class="text-center py-1 px-1 col-opt">{{ r.BC }}</td>
                     <td class="text-center py-1 px-1"
                         :style="r.DIFF > 0 ? 'color:var(--green)' : r.DIFF < 0 ? 'color:#ef4444' : 'color:var(--muted)'">
                       {{ r.DIFF > 0 ? '+' + r.DIFF : r.DIFF }}
@@ -453,8 +453,8 @@
                     <th class="py-1 px-1 text-center">V</th>
                     <th class="py-1 px-1 text-center">N</th>
                     <th class="py-1 px-1 text-center">D</th>
-                    <th class="py-1 px-1 text-center">BM</th>
-                    <th class="py-1 px-1 text-center">BC</th>
+                    <th class="py-1 px-1 text-center col-opt">BM</th>
+                    <th class="py-1 px-1 text-center col-opt">BC</th>
                     <th class="py-1 px-1 text-center">Diff</th>
                     <th class="py-1 px-1 text-center font-bold">PTS</th>
                   </tr>
@@ -474,8 +474,8 @@
                     <td class="text-center py-1 px-1 font-medium" style="color:var(--green)">{{ r.V }}</td>
                     <td class="text-center py-1 px-1" style="color:var(--muted)">{{ r.N }}</td>
                     <td class="text-center py-1 px-1">{{ r.D }}</td>
-                    <td class="text-center py-1 px-1">{{ r.BP }}</td>
-                    <td class="text-center py-1 px-1">{{ r.BC }}</td>
+                    <td class="text-center py-1 px-1 col-opt">{{ r.BP }}</td>
+                    <td class="text-center py-1 px-1 col-opt">{{ r.BC }}</td>
                     <td class="text-center py-1 px-1"
                         :style="r.DIFF > 0 ? 'color:var(--green)' : r.DIFF < 0 ? 'color:#ef4444' : 'color:var(--muted)'">
                       {{ r.DIFF > 0 ? '+' + r.DIFF : r.DIFF }}
