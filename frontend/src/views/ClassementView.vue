@@ -111,6 +111,8 @@
                   <span v-else style="color:var(--muted)">{{ i + 1 }}</span>
                 </td>
                 <td>
+                  <!-- Mobile : la colonne ID est masquée, l'identifiant passe au-dessus du nom -->
+                  <div v-if="row.name && row.name !== row.id" class="cell-id-top">{{ row.id }}</div>
                   <div class="name-cell">
                     <button @click="openPlayerTitles(row)"
                             class="text-sm underline" style="background:none;border:none;color:inherit;cursor:pointer;padding:0">
@@ -173,7 +175,10 @@
                     class="text-center py-6" style="color:var(--muted)">Aucun.</td>
               </tr>
               <tr v-for="row in unclassedRows" :key="row.id">
-                <td class="text-sm">{{ row.name || row.id }}</td>
+                <td class="text-sm">
+                  <div v-if="row.name && row.name !== row.id" class="cell-id-top">{{ row.id }}</div>
+                  {{ row.name || row.id }}
+                </td>
                 <td class="text-center text-sm col-opt" style="color:var(--muted)">{{ row.id }}</td>
                 <td class="text-center">{{ row.total }}</td>
                 <td class="text-center col-opt">{{ row.participations }}</td>

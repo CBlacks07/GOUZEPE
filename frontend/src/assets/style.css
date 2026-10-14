@@ -743,6 +743,9 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .btn-ghost { min-width: 2.5rem; justify-content: center; }
 }
 
+/* Identifiant au-dessus du nom : seulement sur mobile (la colonne ID existe sur grand écran) */
+.cell-id-top { display: none; }
+
 /* ── Tableaux sur mobile : ils tiennent dans la largeur de l'écran (au lieu de défiler à l'intérieur d'un cadre étroit) ──
    - plus de largeur minimale, police et marges resserrées ;
    - colonnes secondaires (.col-opt) masquées : leur détail reste sur grand écran ;
@@ -758,6 +761,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .tk-table th, .tk-table td { padding-left: .5rem !important; padding-right: .5rem !important; font-size: .82rem; }
   .legal-table th, .legal-table td { padding: .5rem .45rem !important; font-size: .8rem; overflow-wrap: anywhere; hyphens: auto; }
   .col-opt { display: none !important; }
+  .cell-id-top { display: block; margin-bottom: .1rem; font-family: ui-monospace, monospace; font-size: .64rem; line-height: 1.1; color: var(--muted); }
   .tbl-bleed { margin-inline: calc(-1 * var(--bleed, 1rem)); border-radius: 0 !important; border-inline-width: 0 !important; }
   .section .tbl-bleed { --bleed: clamp(1.25rem, 4vw, 4rem); }  /* pages publiques : marge latérale un peu plus large */
 }
