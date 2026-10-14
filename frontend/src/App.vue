@@ -1,5 +1,7 @@
 <template>
-  <!-- reduced-motion="user" : les animations Motion respectent le réglage système « réduire les animations » -->
+  <!-- LazyMotion : Motion (~6 kb) au premier rendu, ses fonctionnalités arrivent juste après -> utiliser le composant « m », pas « motion ».
+       reduced-motion="user" : les animations respectent le réglage système « réduire les animations » -->
+  <LazyMotion :features="loadMotionFeatures">
   <MotionConfig reduced-motion="user" :transition="{ type: 'spring', stiffness: 260, damping: 28 }">
     <div :class="['min-h-screen text-gz-text app-root', themeClass]">
       <div class="app-bg-wrap" aria-hidden="true">
@@ -22,18 +24,21 @@
       </div>
     </div>
   </MotionConfig>
+  </LazyMotion>
 </template>
 
 <script setup>
 import { computed, onMounted, onUnmounted } from 'vue'
 import { RouterView } from 'vue-router'
-import { MotionConfig } from 'motion-v'
+import { LazyMotion, MotionConfig } from 'motion-v'
 import { useThemeStore } from '@/stores/theme'
 import { useGameStore } from '@/stores/game'
 import { useSiteSettings } from '@/stores/siteSettings'
 import AppToast from '@/components/ui/AppToast.vue'
 import AppConfirm from '@/components/ui/AppConfirm.vue'
 import { resolveBaseURL } from '@/composables/useAPI'
+
+const loadMotionFeatures = () => import('@/composables/motionFeatures').then((mod) => mod.default)
 
 const theme = useThemeStore()
 const game  = useGameStore()

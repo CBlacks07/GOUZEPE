@@ -57,14 +57,14 @@
         <div class="res-grid">
           <!-- Champions -->
           <div class="champs-col">
-            <div v-if="latestDay?.champions?.d1?.id" class="champ-card">
+            <m.div v-if="latestDay?.champions?.d1?.id" v-bind="fadeUp" :transition="stagger(0)" class="champ-card">
               <TrophyIcon class="champ-crown-icon" />
               <div class="champ-meta"><span class="champ-div">Champion D1</span><strong>{{ latestDay.champions.d1.id }}</strong></div>
-            </div>
-            <div v-if="latestDay?.champions?.d2?.id" class="champ-card">
+            </m.div>
+            <m.div v-if="latestDay?.champions?.d2?.id" v-bind="fadeUp" :transition="stagger(1)" class="champ-card">
               <TrophyIcon class="champ-crown-icon" />
               <div class="champ-meta"><span class="champ-div">Champion D2</span><strong>{{ latestDay.champions.d2.id }}</strong></div>
-            </div>
+            </m.div>
             <div v-if="!latestDay?.champions?.d1?.id && !latestDay?.champions?.d2?.id" class="champ-empty">
               Aucun champion enregistré.
             </div>
@@ -73,21 +73,21 @@
           <div class="mini-board">
             <div class="mini-head">Top D1</div>
             <EmptyState v-if="!topD1.length" compact title="Classement à venir" hint="Il apparaîtra après la première journée confirmée." />
-            <div v-for="(r, i) in topD1" :key="r.id" class="mini-row">
+            <m.div v-for="(r, i) in topD1" :key="r.id" v-bind="fadeUp" :transition="stagger(i)" class="mini-row">
               <span class="mini-rank">{{ i + 1 }}</span>
               <span class="mini-name">{{ r.id }}</span>
               <span class="mini-pts">{{ r.PTS }} pts</span>
-            </div>
+            </m.div>
           </div>
           <!-- Top D2 -->
           <div class="mini-board">
             <div class="mini-head">Top D2</div>
             <EmptyState v-if="!topD2.length" compact title="Classement à venir" hint="Il apparaîtra après la première journée confirmée." />
-            <div v-for="(r, i) in topD2" :key="r.id" class="mini-row">
+            <m.div v-for="(r, i) in topD2" :key="r.id" v-bind="fadeUp" :transition="stagger(i)" class="mini-row">
               <span class="mini-rank">{{ i + 1 }}</span>
               <span class="mini-name">{{ r.id }}</span>
               <span class="mini-pts">{{ r.PTS }} pts</span>
-            </div>
+            </m.div>
           </div>
         </div>
 
@@ -115,22 +115,22 @@
         <div v-else class="mini-boards">
           <div class="mini-board" style="flex:1">
             <div class="mini-head">Ladder ELO</div>
-            <div v-for="(p, i) in tkLadder.slice(0, 5)" :key="p.player_id" class="mini-row">
+            <m.div v-for="(p, i) in tkLadder.slice(0, 5)" :key="p.player_id" v-bind="fadeUp" :transition="stagger(i)" class="mini-row">
               <span class="mini-rank">{{ i + 1 }}</span>
               <span class="mini-name">{{ p.name }}</span>
               <span class="mini-pts">{{ p.elo }} ELO</span>
-            </div>
+            </m.div>
           </div>
         </div>
 
         <h3 class="comp-sub" style="margin-top:2.25rem">Derniers duels</h3>
         <div v-if="tkDuels.length" class="tk-duels-feed">
-          <article v-for="d in tkDuels.slice(0, 6)" :key="d.id" class="tk-duel-row">
+          <m.article v-for="(d, i) in tkDuels.slice(0, 6)" :key="d.id" v-bind="fadeUp" :transition="stagger(i)" class="tk-duel-row">
             <span class="tk-duel-date">{{ fmtDateShort(d.played_at) }}</span>
             <span :class="{ 'tk-duel-winner': d.winner_id === d.p1_id }">{{ d.p1_name }}</span>
             <span class="tk-duel-score">{{ d.score_p1 }} - {{ d.score_p2 }}</span>
             <span :class="{ 'tk-duel-winner': d.winner_id === d.p2_id }">{{ d.p2_name }}</span>
-          </article>
+          </m.article>
         </div>
         <EmptyState v-else title="Aucun duel enregistré" hint="Les duels classés entre membres s'afficheront ici." />
 
@@ -234,6 +234,8 @@ import { useSiteSettings } from '@/stores/siteSettings'
 import { resolveBaseURL, mediaUrl } from '@/composables/useAPI'
 import { useHeroVideo } from '@/composables/useHeroVideo'
 import { vTilt, vSpot, useCountUp } from '@/composables/useFx'
+import { m } from 'motion-v'
+import { fadeUp, stagger } from '@/composables/useMotionPresets'
 
 const heroVideoEl = ref(null)
 useHeroVideo(heroVideoEl)

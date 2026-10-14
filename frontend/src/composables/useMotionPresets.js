@@ -1,5 +1,5 @@
 // Réglages Motion partagés : on les réutilise partout pour garder un mouvement cohérent sur tout le site.
-//   <Motion v-bind="fadeUp" />   |   <Motion v-bind="fadeUp" :transition="stagger(i)" />
+//   <m.div v-bind="fadeUp" />   |   <m.div v-bind="fadeUp" :transition="stagger(i)" />   (import { m } from 'motion-v')
 export const spring = { type: 'spring', stiffness: 260, damping: 28 }
 export const ease = { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
 
@@ -22,4 +22,4 @@ export const revealOnScroll = {
 }
 
 // Interactions des boutons / cartes cliquables
-export const press = { whileHover: { y: -2 }, whileTap: { scale: 0.97 } }
+export const press = { whileHover: { y: -2 }, whilePress: { scale: 0.97 } }
