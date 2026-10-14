@@ -23,7 +23,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 </script>
 
 <style scoped>
-.btt { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--accent-l); cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); transition: transform .18s, border-color .18s; }
+.btt { position: fixed; right: 1rem; bottom: calc(1rem + var(--tabbar-h, 0px) + env(safe-area-inset-bottom)); z-index: 40; width: 2.6rem; height: 2.6rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--border); background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--accent-l); cursor: pointer; backdrop-filter: blur(8px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); transition: transform .18s, border-color .18s; }
 .btt:hover { transform: translateY(-2px); border-color: var(--accent); }
 .btt:focus-visible { outline: 2px solid var(--accent-l); outline-offset: 3px; }
 .btt-enter-active, .btt-leave-active { transition: opacity .2s, transform .2s; }

@@ -15,9 +15,13 @@
       <slot />
     </main>
 
-    <footer class="text-center text-xs text-gz-muted py-4 border-t border-gz-border/50">
+    <footer class="text-center text-xs text-gz-muted py-4 border-t border-gz-border/50"
+            :class="{ 'max-lg:pb-[calc(5.5rem+env(safe-area-inset-bottom))]': !isAdminArea }">
       Copyright © GOUZEPE GAMING CLUB 2026
     </footer>
+
+    <!-- Mobile : barre d'onglets du bas (l'espace admin a son propre sélecteur de page) -->
+    <MobileTabBar v-if="!isAdminArea" :pole="activePole" />
   </div>
 </template>
 
@@ -27,6 +31,7 @@ import { useRoute } from 'vue-router'
 import AppHeader from './AppHeader.vue'
 import AppDrawer from './AppDrawer.vue'
 import AdminSidebar from './AdminSidebar.vue'
+import MobileTabBar from './MobileTabBar.vue'
 import { useMembershipNotif } from '@/composables/useMembershipNotif'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'

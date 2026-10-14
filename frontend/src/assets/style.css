@@ -723,3 +723,22 @@ textarea:focus-visible,
 .al-req-msglabel { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-l); }
 .al-req-msghint { font-size: .72rem; color: var(--muted); }
 .al-req-msgbox .al-req-msg { margin: .2rem 0 0; padding: 0; border: none; font-style: normal; color: var(--text); }
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════
+   MOBILE / ÉCRANS TACTILES
+   ═══════════════════════════════════════════════════════════════════════════════════════════ */
+html { -webkit-text-size-adjust: 100%; }
+/* Pas de délai de 300 ms ni de halo gris au toucher */
+a, button, [role="button"], summary, label, select, input { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Encoche / bords arrondis en paysage (viewport-fit=cover) */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+@media (pointer: coarse) {
+  /* 16 px minimum : iOS zoome sur la page au focus d'un champ plus petit */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select, textarea, .input, .adm-compact .input { font-size: 16px; }
+  /* Cibles tactiles d'au moins 40 px */
+  .btn, .btn-primary, .btn-danger, .btn-ghost,
+  .adm-compact .btn, .adm-compact .btn-primary, .adm-compact .btn-danger, .adm-compact .btn-ghost { min-height: 2.5rem; }
+  .btn-ghost { min-width: 2.5rem; justify-content: center; }
+}
