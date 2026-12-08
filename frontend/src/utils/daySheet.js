@@ -4,15 +4,7 @@
  * quel que soit l'endroit d'où l'impression est lancée.
  */
 
-const SVG_TROPHY = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ca8a04" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>'
-
-const CSS = '@page{size:A4 landscape;margin:12mm;}body{font:12px/1.35 "Segoe UI",Roboto,Arial,sans-serif;color:#111;}h1{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:8px}h1 img{height:28px} h2{font-size:14px;margin:10px 0 6px;} .tbl{width:100%;border-collapse:collapse;border:1px solid #444;} .tbl th,.tbl td{border:1px solid #444;padding:4px 6px;text-align:center} .tbl thead th{background:#efefef;} .champ{text-align:center;margin:6px 0 10px;font-weight:900;color:#cc0000;font-size:17px;} .verdict{margin-top:8px;font-weight:800;color:#1d4ed8;text-align:center;font-size:15px;} .notes{margin-top:10px;padding:8px 10px;border:1px solid #444;} .sepRow td{background:#f7f7f7;font-style:italic} .tbl.match{table-layout:fixed;} .tbl.match td.pl{font-weight:600;} .tbl.match td.pl1{text-align:right;padding-right:14px;} .tbl.match td.pl2{text-align:left;padding-left:14px;} .tbl.match td.sc{font-weight:700;white-space:nowrap;} .tbl.match thead th.pl1{text-align:right;padding-right:14px;} .tbl.match thead th.pl2{text-align:left;padding-left:14px;}'
-
-export function escapeHtml(input) {
-  return String(input ?? '').replace(/[&<>"']/g, (m) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  }[m]))
-}
+import { SVG_TROPHY, escapeHtml, openSheet, sheetDocument } from './printSheet.js'
 
 function sc(v) {
   if (v === null || v === undefined || v === '') return null
@@ -69,48 +61,41 @@ export function barrageVerdict(barrage) {
   return `Affiche : ${id1} – ${id2}`
 }
 
-async function logoDataURL(logoPath) {
-  const tryFetch = async (path) => {
-    if (!path) return null
-    try {
-      const r = await fetch(path, { cache: 'no-store' })
-      if (!r.ok) return null
-      const blob = await r.blob()
-      return await new Promise((resolve) => {
-        const fr = new FileReader()
-        fr.onload = () => resolve(fr.result)
-        fr.readAsDataURL(blob)
-      })
-    } catch (_) {
-      return null
-    }
-  }
-  return (await tryFetch(logoPath))
-    || (await tryFetch('/assets/logo.png'))
-    || (await tryFetch('/assets/icons/apple-touch-icon.png'))
-    || (await tryFetch('assets/logo.png'))
-    || (await tryFetch('assets/icons/apple-touch-icon.png'))
-}
-
 function renderMatches(matches) {
-  let h = '<table class="tbl match"><colgroup><col style="width:32%"><col style="width:18%"><col style="width:18%"><col style="width:32%"></colgroup><thead><tr><th class="pl1">Joueur 1</th><th>Aller</th><th>Retour</th><th class="pl2">Joueur 2</th></tr></thead><tbody>'
-  for (const m of (matches || [])) {
+  if (!matches.length) return '<p class="empty">Aucun match.</p>'
+  let h = '<table class="match"><colgroup><col style="width:31%"><col style="width:19%"><col style="width:19%"><col style="width:31%"></colgroup><thead><tr><th class="pl1">Joueur 1</th><th>Aller</th><th>Retour</th><th class="pl2">Joueur 2</th></tr></thead><tbody>'
+  for (const m of matches) {
     const a = (m.a1 != null || m.a2 != null) ? `${m.a1 ?? ''} - ${m.a2 ?? ''}` : ''
     const r = (m.r1 != null || m.r2 != null) ? `${m.r1 ?? ''} - ${m.r2 ?? ''}` : ''
-    h += `<tr><td class="pl pl1">${escapeHtml(m.p1 || '')}</td><td class="sc">${escapeHtml(a)}</td><td class="sc">${escapeHtml(r)}</td><td class="pl pl2">${escapeHtml(m.p2 || '')}</td></tr>`
+    h += `<tr><td class="pl1">${escapeHtml(m.p1 || '')}</td><td class="sc">${escapeHtml(a)}</td><td class="sc">${escapeHtml(r)}</td><td class="pl2">${escapeHtml(m.p2 || '')}</td></tr>`
   }
   return h + '</tbody></table>'
 }
 
-function renderStand(title, { main, inv }, nameOf) {
-  let h = `<h2>${escapeHtml(title)}</h2><table class="tbl"><thead><tr><th>Rang</th><th>Nom</th><th>ID</th><th>J</th><th>V</th><th>N</th><th>D</th><th>BM</th><th>BC</th><th>Diff</th><th>PTS</th></tr></thead><tbody>`
-  const row = (r) => `<tr><td>${r.RANK}</td><td>${escapeHtml(nameOf(r.id))}</td><td>${escapeHtml(r.id)}</td><td>${r.J}</td><td>${r.V}</td><td>${r.N}</td><td>${r.D}</td><td>${r.BP}</td><td>${r.BC}</td><td>${r.DIFF > 0 ? '+' : ''}${r.DIFF}</td><td>${r.PTS}</td></tr>`
+function renderStand({ main, inv }, nameOf) {
+  if (!main.length && !inv.length) return '<p class="empty">Aucun score saisi.</p>'
+  const widths = [8, 33, 7, 7, 7, 7, 7, 7, 9, 8]
+  let h = `<table class="stand"><colgroup>${widths.map((w) => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th>#</th><th class="who">Joueur</th><th>J</th><th>V</th><th>N</th><th>D</th><th>BM</th><th>BC</th><th>Diff</th><th>PTS</th></tr></thead><tbody>`
+  const row = (r) => {
+    const name = String(nameOf(r.id) || '')
+    const sub = name && name !== String(r.id) ? `<small>${escapeHtml(name)}</small>` : ''
+    return `<tr><td>${r.RANK}</td><td class="who"><b>${escapeHtml(r.id)}</b>${sub}</td><td>${r.J}</td><td>${r.V}</td><td>${r.N}</td><td>${r.D}</td><td>${r.BP}</td><td>${r.BC}</td><td>${r.DIFF > 0 ? '+' : ''}${r.DIFF}</td><td class="pts">${r.PTS}</td></tr>`
+  }
   for (const r of main) h += row(r)
   if (inv.length) {
-    h += '<tr class="sepRow"><td colspan="11">Invités (non classés)</td></tr>'
+    h += `<tr class="sep"><td colspan="${widths.length}">Invités (non classés)</td></tr>`
     for (const r of inv) h += row(r)
   }
   return h + '</tbody></table>'
+}
+
+function renderDivision(title, matches, champion, roleOf, nameOf) {
+  const team = String(champion?.team || '').toUpperCase() || '—'
+  return `<section><h2>${title}</h2>`
+    + `<div class="champ">${SVG_TROPHY}<div><b>${escapeHtml(champion?.id || '—')}</b>Champion avec ${escapeHtml(team)}</div></div>`
+    + '<h3>Classement</h3>' + renderStand(splitAndRank(computeDayStandings(matches, roleOf)), nameOf)
+    + '<h3>Scores</h3>' + renderMatches(matches)
+    + '</section>'
 }
 
 /**
@@ -125,38 +110,38 @@ function renderStand(title, { main, inv }, nameOf) {
  *  - logo       data URL du logo (optionnel)
  */
 export function buildDaySheetHtml({ day, d1, d2, champions, barrage, roleOf, nameOf, logo }) {
-  const st1 = splitAndRank(computeDayStandings(d1, roleOf))
-  const st2 = splitAndRank(computeDayStandings(d2, roleOf))
-  const c1 = champions?.d1 || {}, c2 = champions?.d2 || {}
-  const team1 = (c1.team || '').toUpperCase() || '—'
-  const team2 = (c2.team || '').toUpperCase() || '—'
+  // Lignes de saisie laissées vides : inutiles sur la feuille
+  const filled = (list) => (list || []).filter((m) => m.p1 || m.p2)
+  const m1 = filled(d1), m2 = filled(d2)
   const b = barrage || {}
+  const divisions = []
+  if (m1.length || champions?.d1?.id || !m2.length) divisions.push(renderDivision('Division 1', m1, champions?.d1, roleOf, nameOf))
+  if (m2.length || champions?.d2?.id) divisions.push(renderDivision('Division 2', m2, champions?.d2, roleOf, nameOf))
+  const compact = Math.max(m1.length, m2.length) > 15
 
-  let html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"/><title>Résultats — ${escapeHtml(day)}</title><style>${CSS}</style></head><body onload="window.print()">`
-  html += `<h1>${logo ? `<img src="${logo}" alt="logo">` : ''}GOUZEPE GAMING CLUB — Journée du ${escapeHtml(fmtDayLong(day))}</h1>`
-  html += '<h2>SCORES D1</h2>' + renderMatches(d1)
-  html += `<div class="champ">${SVG_TROPHY} ${escapeHtml(c1.id || '—')} — CHAMPION avec ${escapeHtml(team1)}</div>`
-  html += renderStand('CLASSEMENT D1', st1, nameOf)
-  html += '<h2>SCORES D2</h2>' + renderMatches(d2)
-  html += `<div class="champ">${SVG_TROPHY} ${escapeHtml(c2.id || '—')} — CHAMPION avec ${escapeHtml(team2)}</div>`
-  html += renderStand('CLASSEMENT D2', st2, nameOf)
-  html += '<h2>BARRAGES</h2><table class="tbl"><thead><tr><th>Affiche</th><th>Gagnant</th></tr></thead><tbody>'
-  html += `<tr><td>${escapeHtml(b.ids || '—')}</td><td style="font-weight:700;color:#16a34a">${escapeHtml(b.winner || '—')}</td></tr></tbody></table>`
-  html += `<div class="verdict">*** ${escapeHtml(barrageVerdict(b))}</div>`
+  let html = `<div class="cols${divisions.length === 1 ? ' single' : ''}">${divisions.join('')}</div>`
+  html += '<section class="barrage"><h2>Barrage</h2>'
+  if (b.ids || b.winner) {
+    html += `<p>Affiche : <b>${escapeHtml(b.ids || '—')}</b> &nbsp;|&nbsp; Gagnant : <b>${escapeHtml(b.winner || '—')}</b></p>`
+    if (b.winner) html += `<div class="verdict">${escapeHtml(barrageVerdict(b))}</div>`
+  } else {
+    html += '<p class="empty">Aucun barrage renseigné.</p>'
+  }
   const notes = String(b.notes || '').trim()
   if (notes) {
     html += `<div class="notes"><b>Notes :</b><br>${escapeHtml(notes).replace(/\r?\n/g, '<br>')}</div>`
   }
-  return html + '</body></html>'
+  html += '</section>'
+  return sheetDocument({
+    title: `Résultats — ${day}`,
+    subtitle: `Résultats de la journée du ${fmtDayLong(day)}`,
+    logo,
+    compact,
+    body: html,
+  })
 }
 
 /** Ouvre la feuille dans un nouvel onglet (impression automatique). Retourne false si le popup est bloqué. */
-export async function openDaySheet({ logoPath, ...sheet }) {
-  const logo = await logoDataURL(logoPath)
-  const html = buildDaySheetHtml({ ...sheet, logo })
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
-  const w = window.open(url, '_blank')
-  if (!w) return false
-  w.addEventListener('unload', () => URL.revokeObjectURL(url), { once: true })
-  return true
+export function openDaySheet({ logoPath, ...sheet }) {
+  return openSheet(logoPath, (logo) => buildDaySheetHtml({ ...sheet, logo }))
 }
