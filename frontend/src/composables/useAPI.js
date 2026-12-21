@@ -45,8 +45,11 @@ function createInstance() {
         const auth = useAuthStore()
         await auth.logout({ remote: false })
         if (!onLoginRoute) {
-          // Utiliser window.location pour éviter la dépendance circulaire avec le router
-          window.location.replace('/login')
+          // Utiliser window.location pour éviter la dépendance circulaire avec le router.
+          // On revient sur la page en cours après reconnexion.
+          const here = window.location.pathname + window.location.search
+          const qs = new URLSearchParams({ expired: '1', redirect: here })
+          window.location.replace('/login?' + qs.toString())
         }
       }
       return Promise.reject(err)

@@ -325,6 +325,16 @@ if (typeof window !== 'undefined') {
   }).catch(() => {})
 }
 
+/**
+ * Chemin interne sûr pour revenir après connexion (jamais une URL externe ni la page de connexion).
+ */
+export function safeRedirect(raw) {
+  const p = Array.isArray(raw) ? raw[0] : raw
+  if (typeof p !== 'string' || !p.startsWith('/') || p.startsWith('//') || p.startsWith('/\\')) return ''
+  if (p === '/login' || p.startsWith('/login?')) return ''
+  return p
+}
+
 router.beforeEach(async (to, from) => {
   if (typeof window !== 'undefined' && from?.fullPath) {
     saveScrollPosition(
@@ -344,8 +354,12 @@ router.beforeEach(async (to, from) => {
     ? `${to.meta.title} - GOUZEPE Gaming Club`
     : 'GOUZEPE Gaming Club'
 
+  // Page réservée sans session valide : connexion, puis retour sur cette page.
+  // `expired` distingue une session arrivée à échéance d'une simple visite.
   if (to.meta.requiresAuth !== false && !auth.isValid) {
-    return '/'
+    const query = { redirect: to.fullPath }
+    if (auth.token) query.expired = '1'
+    return { path: '/login', query }
   }
 
   if (auth.isValid && !auth.hydrated) {
@@ -359,7 +373,7 @@ router.beforeEach(async (to, from) => {
   }
 
   if (to.name === 'Login' && auth.isValid) {
-    return homeRoute()
+    return safeRedirect(to.query.redirect) || homeRoute()
   }
 
   if (to.meta.requiresAdmin && !auth.isAdmin) {

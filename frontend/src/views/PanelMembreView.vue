@@ -2,42 +2,46 @@
   <AppLayout season-label="Mon espace">
     <div class="page-wrap panel-membre-wrap">
 
-      <!-- Onglets principaux -->
-      <div class="profil-tabs reveal">
-        <button :class="['profil-tab', activeTab === 'stats' && 'profil-tab--on']" @click="activeTab = 'stats'">
-          <BarChart2Icon class="w-4 h-4" /> Statistiques
-        </button>
-        <button :class="['profil-tab', activeTab === 'settings' && 'profil-tab--on']" @click="activeTab = 'settings'">
-          <SettingsIcon class="w-4 h-4" /> Paramètres
-        </button>
-      </div>
-
       <!-- Hero profil -->
       <div class="profil-hero reveal">
         <div class="profil-avatar-col">
-          <div class="profil-avatar" @click="activeTab === 'settings' && $refs.photoInput?.click()" :style="activeTab === 'settings' ? 'cursor:pointer' : ''">
+          <div class="profil-avatar" @click="activeTab === 'settings' && !uploadingPhoto && $refs.photoInput?.click()" :style="activeTab === 'settings' ? 'cursor:pointer' : ''">
             <img v-if="playerPhoto" :src="playerPhoto" alt="Avatar" class="profil-avatar-img" />
             <span v-else class="profil-avatar-letter">{{ (playerName?.[0] || linkedPlayerId?.[0] || '?').toUpperCase() }}</span>
             <div class="profil-avatar-ring" />
-            <div v-if="activeTab === 'settings'" class="profil-avatar-overlay">
-              <CameraIcon class="w-4 h-4" />
+            <div v-if="activeTab === 'settings' || uploadingPhoto" class="profil-avatar-overlay" :class="uploadingPhoto && 'is-busy'">
+              <Loader2Icon v-if="uploadingPhoto" class="w-4 h-4 animate-spin" />
+              <CameraIcon v-else class="w-4 h-4" />
             </div>
           </div>
           <input ref="photoInput" type="file" accept="image/*" class="hidden" @change="uploadPhoto" />
-          <button v-if="activeTab === 'settings'" class="profil-photo-btn" @click="$refs.photoInput?.click()">
-            <CameraIcon class="w-3.5 h-3.5" /> Changer la photo
+          <button v-if="activeTab === 'settings'" class="profil-photo-btn" :disabled="uploadingPhoto" @click="$refs.photoInput?.click()">
+            <CameraIcon class="w-3.5 h-3.5" /> {{ uploadingPhoto ? 'Envoi…' : 'Changer la photo' }}
           </button>
+          <span v-if="activeTab === 'settings'" class="profil-photo-hint">Image, 2 Mo max.</span>
         </div>
         <div class="profil-hero-info">
+          <p class="profil-hello">{{ greeting }}</p>
           <h1 class="profil-name">{{ playerName || linkedPlayerId || 'Mon espace' }}</h1>
           <p class="profil-sub">{{ userEmail }} · Membre GOUZEPE Gaming Club</p>
           <RouterLink v-if="linkedPlayerId" :to="`/joueur/${linkedPlayerId}`" class="profil-public-link">Voir mon profil public</RouterLink>
         </div>
-        <div v-if="activeTab === 'stats'" class="profil-hero-right">
-          <select v-model="selectedSeason" @change="load" class="input w-44 text-sm">
-            <option v-for="s in seasons" :key="s.id" :value="s.id">{{ s.name }}</option>
+        <div v-if="activeTab === 'stats' && statsGame === 'efoot' && seasons.length" class="profil-hero-right">
+          <label for="season-select" class="setting-label">Saison</label>
+          <select id="season-select" v-model="selectedSeason" @change="load" class="input w-44 text-sm">
+            <option v-for="s in seasons" :key="s.id" :value="s.id">{{ seasonLabel(s) }}</option>
           </select>
         </div>
+      </div>
+
+      <!-- Onglets principaux -->
+      <div class="profil-tabs reveal" role="tablist" aria-label="Mon espace">
+        <button role="tab" :aria-selected="activeTab === 'stats'" :class="['profil-tab', activeTab === 'stats' && 'profil-tab--on']" @click="setTab('stats')">
+          <BarChart2Icon class="w-4 h-4" /> Statistiques
+        </button>
+        <button role="tab" :aria-selected="activeTab === 'settings'" :class="['profil-tab', activeTab === 'settings' && 'profil-tab--on']" @click="setTab('settings')">
+          <SettingsIcon class="w-4 h-4" /> Paramètres
+        </button>
       </div>
 
       <!-- ONGLET STATS -->
@@ -78,7 +82,7 @@
                 <div class="rank-detail">
                   <span class="rank-pts">{{ myRank.points }} pts</span>
                   <span class="rank-sep">·</span>
-                  <span class="rank-played">{{ myRank.played }} participations</span>
+                  <span class="rank-played">{{ myRank.played }} {{ myRank.played > 1 ? 'journées' : 'journée' }}</span>
                 </div>
               </div>
               <div class="kpi-grid">
@@ -217,29 +221,30 @@
           <div class="profil-card">
             <h3 class="profil-card-title">Informations personnelles</h3>
             <div class="settings-form">
-              <div class="setting-field">
-                <label class="setting-label">Nom affiche</label>
+              <form class="setting-field" @submit.prevent="saveName">
+                <label class="setting-label" for="set-name">Nom affiché</label>
                 <div class="setting-row">
-                  <input v-model="formName" class="input flex-1" placeholder="Votre nom" />
-                  <button @click="saveName" class="btn text-sm" :disabled="savingName">
+                  <input id="set-name" v-model="formName" class="input flex-1" placeholder="Ton nom" autocomplete="nickname" />
+                  <button type="submit" class="btn text-sm" :disabled="savingName || !nameChanged">
                     <Loader2Icon v-if="savingName" class="w-3.5 h-3.5 animate-spin" />
                     <template v-else>Enregistrer</template>
                   </button>
                 </div>
-              </div>
-              <div class="setting-field">
-                <label class="setting-label">Email</label>
+              </form>
+              <form class="setting-field" @submit.prevent="saveEmail">
+                <label class="setting-label" for="set-email">Email</label>
                 <div class="setting-row">
-                  <input v-model="formEmail" type="email" class="input flex-1" placeholder="votre@email.com" />
-                  <button @click="saveEmail" class="btn text-sm" :disabled="savingEmail">
+                  <input id="set-email" v-model="formEmail" type="email" class="input flex-1" placeholder="ton@email.com" autocomplete="email" />
+                  <button type="submit" class="btn text-sm" :disabled="savingEmail || !emailChanged">
                     <Loader2Icon v-if="savingEmail" class="w-3.5 h-3.5 animate-spin" />
                     <template v-else>Enregistrer</template>
                   </button>
                 </div>
-              </div>
+                <p class="setting-hint">Sert aussi d'identifiant de connexion.</p>
+              </form>
               <div class="setting-field">
-                <label class="setting-label">ID Joueur</label>
-                <input :value="linkedPlayerId || '--'" class="input" disabled style="opacity:.6" />
+                <label class="setting-label" for="set-pid">ID joueur</label>
+                <input id="set-pid" :value="linkedPlayerId || '--'" class="input" disabled style="opacity:.6" />
                 <p class="setting-hint">L'identifiant joueur est géré par l'administrateur.</p>
               </div>
             </div>
@@ -247,24 +252,27 @@
 
           <div class="profil-card">
             <h3 class="profil-card-title">Mot de passe</h3>
-            <div class="settings-form">
+            <form class="settings-form" @submit.prevent="savePassword">
+              <input type="text" class="hidden" :value="userEmail" autocomplete="username" aria-hidden="true" tabindex="-1" readonly />
               <div class="setting-field">
-                <label class="setting-label">Mot de passe actuel</label>
-                <input v-model="formCurrentPwd" type="password" class="input" placeholder="--------" autocomplete="current-password" />
+                <label class="setting-label" for="pwd-current">Mot de passe actuel</label>
+                <input id="pwd-current" v-model="formCurrentPwd" type="password" class="input" autocomplete="current-password" />
               </div>
               <div class="setting-field">
-                <label class="setting-label">Nouveau mot de passe</label>
-                <input v-model="formNewPwd" type="password" class="input" placeholder="6 caractères minimum" autocomplete="new-password" />
+                <label class="setting-label" for="pwd-new">Nouveau mot de passe</label>
+                <input id="pwd-new" v-model="formNewPwd" type="password" class="input" placeholder="6 caractères minimum" autocomplete="new-password" />
+                <p v-if="formNewPwd && formNewPwd.length < 6" class="setting-hint setting-hint--warn">Encore {{ 6 - formNewPwd.length }} caractère(s).</p>
               </div>
               <div class="setting-field">
-                <label class="setting-label">Confirmer</label>
-                <input v-model="formConfirmPwd" type="password" class="input" placeholder="Confirmer le nouveau mot de passe" autocomplete="new-password" />
+                <label class="setting-label" for="pwd-confirm">Confirmer le nouveau mot de passe</label>
+                <input id="pwd-confirm" v-model="formConfirmPwd" type="password" class="input" autocomplete="new-password" />
+                <p v-if="formConfirmPwd && formConfirmPwd !== formNewPwd" class="setting-hint setting-hint--warn">Les deux mots de passe ne correspondent pas.</p>
               </div>
-              <button @click="savePassword" class="btn-primary text-sm w-fit" :disabled="savingPwd">
+              <button type="submit" class="btn-primary text-sm w-fit" :disabled="savingPwd || !pwdReady">
                 <Loader2Icon v-if="savingPwd" class="w-3.5 h-3.5 animate-spin" />
                 <template v-else>Changer le mot de passe</template>
               </button>
-            </div>
+            </form>
           </div>
 
           <div class="profil-card">
@@ -293,6 +301,7 @@
 <script setup>
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { useAPI, mediaUrl, resolveBaseURL } from '@/composables/useAPI'
 import { useAuthStore } from '@/stores/auth'
@@ -309,8 +318,32 @@ const auth = useAuthStore()
 const theme = useThemeStore()
 const { success, error: toastError } = useToast()
 
-const activeTab = ref('stats')
-const statsGame = ref('efoot')
+const route = useRoute()
+const router = useRouter()
+
+// Onglet dans l'URL (?onglet=parametres) : lien direct, retour arrière et rechargement conservent l'onglet
+const activeTab = computed(() => (route.query.onglet === 'parametres' ? 'settings' : 'stats'))
+function setTab(tab) {
+  const query = { ...route.query }
+  if (tab === 'settings') query.onglet = 'parametres'
+  else delete query.onglet
+  router.replace({ query })
+}
+
+// Le jeu principal du membre s'affiche en premier
+const statsGame = ref(auth.mainGame === 'tekken' ? 'tekken' : 'efoot')
+
+const greeting = (() => {
+  const h = new Date().getHours()
+  return h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour'
+})()
+
+// Certains noms de saison ont été saisis entre guillemets
+function seasonLabel(s) {
+  return String(s?.name || '').trim().replace(/^["'«\s]+|["'»\s]+$/g, '') || `Saison ${s?.id}`
+}
+
+const uploadingPhoto = ref(false)
 const seasons = ref([])
 const selectedSeason = ref(null)
 const loading = ref(false)
@@ -335,12 +368,17 @@ const savingName = ref(false)
 const savingEmail = ref(false)
 const savingPwd = ref(false)
 
+const nameChanged = computed(() => formName.value.trim() !== '' && formName.value.trim() !== playerName.value)
+const emailChanged = computed(() => formEmail.value.trim() !== '' && formEmail.value.trim().toLowerCase() !== userEmail.value)
+const pwdReady = computed(() => !!formCurrentPwd.value && formNewPwd.value.length >= 6 && formNewPwd.value === formConfirmPwd.value)
+
 onMounted(async () => {
   try {
     const { data } = await api.get('/seasons')
     seasons.value = data.seasons || []
     if (seasons.value.length) selectedSeason.value = seasons.value[0].id
     await ensureLinkedPlayerId()
+    if (statsGame.value === 'tekken') loadTekken()
     await load()
   } catch (_) {}
 })
@@ -538,8 +576,8 @@ async function saveName() {
     const { data } = await api.put('/me/name', { name: formName.value.trim() })
     playerName.value = data.player?.name || formName.value.trim()
     formName.value = playerName.value
-    success('Nom mis a jour')
-  } catch (e) { toastError(e?.response?.data?.error || 'Erreur') }
+    success('Nom mis à jour')
+  } catch (e) { toastError(e?.response?.data?.error || 'Impossible d’enregistrer le nom. Réessaie.') }
   savingName.value = false
 }
 
@@ -550,8 +588,8 @@ async function saveEmail() {
     await api.put('/me/email', { email: formEmail.value.trim() })
     userEmail.value = formEmail.value.trim().toLowerCase()
     formEmail.value = userEmail.value
-    success('Email mis a jour')
-  } catch (e) { toastError(e?.response?.data?.error || 'Erreur') }
+    success('Email mis à jour')
+  } catch (e) { toastError(e?.response?.data?.error || 'Impossible d’enregistrer l’email. Réessaie.') }
   savingEmail.value = false
 }
 
@@ -564,20 +602,30 @@ async function savePassword() {
     await api.put('/me/password', { currentPassword: formCurrentPwd.value, newPassword: formNewPwd.value })
     formCurrentPwd.value = ''; formNewPwd.value = ''; formConfirmPwd.value = ''
     success('Mot de passe modifié')
-  } catch (e) { toastError(e?.response?.data?.error || 'Erreur') }
+  } catch (e) { toastError(e?.response?.data?.error || 'Impossible de changer le mot de passe. Réessaie.') }
   savingPwd.value = false
 }
 
 async function uploadPhoto(e) {
-  const file = e.target?.files?.[0]
+  const input = e.target
+  const file = input?.files?.[0]
   if (!file) return
+  // Même limite que l'API : on prévient avant l'envoi plutôt qu'après
+  if (!file.type.startsWith('image/')) { input.value = ''; return toastError('Choisis un fichier image (JPG, PNG…).') }
+  if (file.size > 2 * 1024 * 1024) { input.value = ''; return toastError('Image trop lourde : 2 Mo maximum.') }
   const form = new FormData()
   form.append('photo', file)
+  uploadingPhoto.value = true
   try {
     const { data } = await api.post('/me/photo', form)
     playerPhoto.value = data.player?.profile_pic_url ? mediaUrl(data.player.profile_pic_url) : ''
-    success('Photo mise a jour')
-  } catch (err) { toastError(err?.response?.data?.error || 'Erreur upload') }
+    success('Photo mise à jour')
+  } catch (err) {
+    toastError(err?.response?.data?.error || 'Envoi de la photo impossible. Réessaie.')
+  } finally {
+    uploadingPhoto.value = false
+    input.value = ''  // permet de renvoyer le même fichier
+  }
 }
 </script>
 
@@ -606,7 +654,11 @@ async function uploadPhoto(e) {
 .profil-hero-info { flex: 1; }
 .profil-name { font-size: 1.3rem; font-weight: 800; font-family: var(--font-title); line-height: 1.1; }
 .profil-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-.profil-hero-right { margin-left: auto; }
+.profil-hero-right { margin-left: auto; display: flex; flex-direction: column; gap: .3rem; }
+.profil-hello { font-size: .8rem; color: var(--muted); margin: 0 0 2px; }
+.profil-photo-hint { font-size: .7rem; color: var(--muted); }
+.profil-avatar-overlay.is-busy { opacity: 1; }
+.setting-hint--warn { color: var(--yellow, #eab308); }
 
 .profil-loading { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .88rem; padding: 2rem; }
 .profil-spinner { width: 24px; height: 24px; border: 2px solid rgba(34,197,94,.2); border-top-color: #22c55e; border-radius: 50%; animation: spin .6s linear infinite; }
@@ -666,7 +718,7 @@ async function uploadPhoto(e) {
 }
 .rank-label { font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: rgba(34,197,94,.7); }
 .rank-num { font-size: 3rem; font-weight: 900; color: #22c55e; line-height: 1; font-family: var(--font-title); }
-.rank-detail { display: flex; gap: .4rem; align-items: center; font-size: .78rem; color: var(--muted); }
+.rank-detail { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem .4rem; align-items: center; font-size: .78rem; color: var(--muted); white-space: nowrap; }
 .rank-pts { font-weight: 700; color: var(--text); }
 .rank-sep { color: var(--muted); }
 

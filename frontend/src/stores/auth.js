@@ -92,7 +92,7 @@ export const useAuthStore = defineStore('auth', () => {
     hydrated.value = false
     hydrationPromise.value = null
 
-    const preserve = new Set(['efoot.theme', 'efoot.api'])
+    const preserve = new Set(['efoot.theme', 'efoot.api', 'efoot.lastLogin'])
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i)
       if (k && !preserve.has(k)) localStorage.removeItem(k)

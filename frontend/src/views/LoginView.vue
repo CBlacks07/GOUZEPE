@@ -51,11 +51,19 @@
           <h2 class="auth-h2">Connexion</h2>
           <p class="auth-hint">Ravi de te revoir. Entre tes identifiants.</p>
 
+          <p v-if="notice" class="notice" role="status">
+            <InfoIcon class="w-4 h-4" /> <span>{{ notice }}</span>
+          </p>
+
           <label class="label" for="email">Email ou identifiant</label>
           <input
             id="email"
+            ref="emailInput"
             v-model="form.email"
-            class="input"
+            :class="['input', fieldError === 'email' && 'input-error']"
+            :aria-invalid="fieldError === 'email'"
+            aria-describedby="login-msg"
+            :disabled="loading"
             type="text"
             inputmode="email"
             autocapitalize="none"
@@ -68,11 +76,18 @@
           <div class="field">
             <input
               id="password"
+              ref="passwordInput"
               v-model="form.password"
-              class="input"
+              :class="['input', fieldError === 'password' && 'input-error']"
+              :aria-invalid="fieldError === 'password'"
+              aria-describedby="login-msg"
+              :disabled="loading"
               :type="showPwd ? 'text' : 'password'"
-              placeholder="••••••••"
+              placeholder="Ton mot de passe"
               autocomplete="current-password"
+              @keyup="checkCaps"
+              @keydown="checkCaps"
+              @blur="capsOn = false"
             />
             <button
               type="button"
@@ -87,18 +102,20 @@
             </button>
           </div>
 
-          <p v-if="error" class="msg error" role="alert">{{ error }}</p>
-          <p v-else-if="bootMessage" class="msg muted">{{ bootMessage }}</p>
+          <p v-if="capsOn" class="caps"><ArrowBigUpIcon class="w-4 h-4" /> Majuscules activées</p>
+
+          <p id="login-msg" class="msg" :class="error ? 'error' : 'muted'" :role="error ? 'alert' : 'status'">{{ error || bootMessage }}</p>
 
           <button type="submit" class="btn-primary auth-submit" :disabled="loading">
             <Loader2Icon v-if="loading" class="w-4 h-4 animate-spin" />
-            <span>{{ loading ? 'Connexion...' : 'Se connecter' }}</span>
+            <span>{{ loading ? 'Connexion…' : 'Se connecter' }}</span>
           </button>
 
           <div class="auth-meta">
-            <span class="muted">Session : 24h</span>
+            <span class="muted">Mot de passe oublié ? Demande à un administrateur.</span>
             <RouterLink to="/inscription" class="auth-link">Pas encore membre ?</RouterLink>
           </div>
+          <p class="auth-foot">Connexion valable 24 h. Te connecter ici ferme ta session sur tes autres appareils.</p>
         </form>
       </div>
     </main>
@@ -106,9 +123,10 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { ArrowLeftIcon, CheckIcon, EyeIcon, EyeOffIcon, Loader2Icon, MoonIcon, SunIcon } from 'lucide-vue-next'
+import { nextTick, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ArrowBigUpIcon, ArrowLeftIcon, CheckIcon, EyeIcon, EyeOffIcon, InfoIcon, Loader2Icon, MoonIcon, SunIcon } from 'lucide-vue-next'
+import { safeRedirect } from '@/router'
 import { useAPI } from '@/composables/useAPI'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
@@ -116,13 +134,50 @@ import { useThemeStore } from '@/stores/theme'
 const auth = useAuthStore()
 const theme = useThemeStore()
 const router = useRouter()
+const route = useRoute()
 const api = useAPI()
 
-const form = ref({ email: '', password: '' })
+const LAST_LOGIN_KEY = 'efoot.lastLogin'
+
+const form = ref({ email: localStorage.getItem(LAST_LOGIN_KEY) || '', password: '' })
 const showPwd = ref(false)
 const loading = ref(false)
 const error = ref('')
+const fieldError = ref('')
 const bootMessage = ref('')
+const capsOn = ref(false)
+const emailInput = ref(null)
+const passwordInput = ref(null)
+
+// Bandeau d'information selon la raison de l'arrivée sur la page
+const notice = route.query.expired
+  ? 'Ta session a expiré. Reconnecte-toi pour reprendre où tu en étais.'
+  : route.query.redirect
+    ? 'Connecte-toi pour accéder à cette page.'
+    : ''
+
+// Après connexion : la page demandée au départ, sinon l'espace de l'utilisateur
+function destination() {
+  return safeRedirect(route.query.redirect) || (auth.isAdmin ? '/admin' : '/profil')
+}
+
+function checkCaps(e) {
+  if (typeof e.getModifierState === 'function') capsOn.value = e.getModifierState('CapsLock')
+}
+
+function focusField(name) {
+  nextTick(() => (name === 'password' ? passwordInput : emailInput).value?.focus())
+}
+
+// Message lisible selon la cause de l'échec (serveur injoignable, trop d'essais, identifiants faux)
+function loginErrorMessage(e) {
+  const status = e.response?.status
+  const apiMsg = e.response?.data?.error || e.response?.data?.message
+  if (!e.response) return 'Serveur injoignable. Vérifie ta connexion internet puis réessaie.'
+  if (status === 429) return apiMsg || 'Trop de tentatives. Réessaie dans quelques minutes.'
+  if (status === 401 || status === 400) return 'Identifiant ou mot de passe incorrect.'
+  return apiMsg || 'Connexion impossible pour le moment. Réessaie dans un instant.'
+}
 
 function normalizeEmail(raw) {
   const email = String(raw || '').trim().toLowerCase()
@@ -136,25 +191,34 @@ async function validateExistingSession() {
   const expAt = Number(localStorage.getItem('efoot.expAt') || 0)
   if (!token || !expAt || Date.now() >= expAt) return false
 
-  bootMessage.value = 'Verification de session...'
+  bootMessage.value = 'Vérification de ta session…'
   const ok = await auth.hydrateFromServer()
   if (!ok) {
     bootMessage.value = ''
     return false
   }
 
-  await router.replace(auth.isAdmin ? '/admin' : '/profil')
+  await router.replace(destination())
   return true
 }
 
 async function submit() {
   error.value = ''
+  fieldError.value = ''
   bootMessage.value = ''
 
   const email = normalizeEmail(form.value.email)
   const password = String(form.value.password || '')
-  if (!email || !password) {
-    error.value = 'Remplis tous les champs.'
+  if (!email) {
+    error.value = 'Entre ton email ou ton identifiant.'
+    fieldError.value = 'email'
+    focusField('email')
+    return
+  }
+  if (!password) {
+    error.value = 'Entre ton mot de passe.'
+    fieldError.value = 'password'
+    focusField('password')
     return
   }
 
@@ -162,11 +226,18 @@ async function submit() {
   try {
     const { data } = await api.post('/auth/login', { email, password })
     auth.login(data)
+    localStorage.setItem(LAST_LOGIN_KEY, String(form.value.email || '').trim())
     await auth.hydrateFromServer(true)
-    bootMessage.value = 'Connexion reussie...'
-    await router.replace(auth.isAdmin ? '/admin' : '/profil')
+    bootMessage.value = 'Connexion réussie, ouverture de ton espace…'
+    await router.replace(destination())
   } catch (e) {
-    error.value = e.response?.data?.error || e.response?.data?.message || 'Identifiants invalides.'
+    error.value = loginErrorMessage(e)
+    if (e.response?.status === 401) {
+      // L'identifiant est sans doute bon : on vide le mot de passe et on y replace le curseur
+      form.value.password = ''
+      fieldError.value = 'password'
+      focusField('password')
+    }
   } finally {
     loading.value = false
   }
@@ -174,7 +245,9 @@ async function submit() {
 
 onMounted(async () => {
   theme.apply()
-  await validateExistingSession()
+  if (await validateExistingSession()) return
+  // Curseur directement dans le premier champ utile
+  focusField(form.value.email ? 'password' : 'email')
 })
 </script>
 
@@ -280,12 +353,23 @@ onMounted(async () => {
 }
 
 .msg { min-height: 20px; margin-top: 10px; font-size: .875rem; }
+.input-error { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 18%, transparent); }
+.notice {
+  display: flex; align-items: flex-start; gap: .5rem;
+  margin: 0 0 1rem; padding: .6rem .75rem; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: .875rem; line-height: 1.4;
+}
+.notice svg { flex: none; margin-top: 1px; color: var(--accent-l, var(--accent)); }
+.caps { display: flex; align-items: center; gap: .35rem; margin: .4rem 0 0; font-size: .8rem; font-weight: 600; color: var(--yellow, #eab308); }
+.auth-foot { margin: .85rem 0 0; padding-top: .85rem; border-top: 1px solid var(--border); font-size: .78rem; line-height: 1.45; color: var(--muted); }
 .error { color: var(--red); }
 .muted { color: var(--muted); }
 
 .auth-submit { width: 100%; justify-content: center; margin-top: 1.1rem; padding: .7rem; font-size: 1rem; }
 
-.auth-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 1rem; font-size: .85rem; }
+.auth-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; margin-top: 1rem; font-size: .85rem; }
 .auth-link { color: var(--accent-l); text-decoration: none; font-weight: 600; }
 .auth-link:hover { text-decoration: underline; }
 
