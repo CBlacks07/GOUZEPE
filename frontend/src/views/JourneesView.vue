@@ -241,7 +241,7 @@
             <div class="day-division-header day-division-header--d1">
               <div class="day-div-badge">D1</div>
               <h4 class="day-div-title">Division 1</h4>
-              <span class="day-div-count">{{ d1Matches.length }} confrontation(s)</span>
+              <span class="day-div-count">{{ d1Matches.length }} {{ d1Matches.length > 1 ? 'matchs' : 'match' }}</span>
               <button v-if="canEdit" @click="addMatch('d1')" class="btn text-xs ml-auto" title="Ajouter une ligne">+ Ajouter</button>
             </div>
             <div class="overflow-x-auto table-shell" :class="{ 'shell-scroll': d1Matches.length >= 10, 'shell-scroll--edit': canEdit }">
@@ -251,7 +251,7 @@
                     <th class="p-2 text-left sortable-col" @click="onSortHeader('d1', 'p1')" :title="sortTitle('d1', 'p1')">
                       Joueur 1 <span class="sort-indicator">{{ sortIndicator('d1', 'p1') }}</span>
                     </th>
-                    <th class="p-2 text-center">ALLER / RETOUR</th>
+                    <th class="p-2 text-center">Aller · Retour</th>
                     <th class="p-2 text-left sortable-col" @click="onSortHeader('d1', 'p2')" :title="sortTitle('d1', 'p2')">
                       Joueur 2 <span class="sort-indicator">{{ sortIndicator('d1', 'p2') }}</span>
                     </th>
@@ -260,7 +260,7 @@
                 </thead>
                 <tbody>
                   <tr v-if="!d1Matches.length">
-                    <td colspan="4" class="text-center py-4 text-sm" style="color:var(--muted)">Aucune confrontation.</td>
+                    <td :colspan="canEdit ? 4 : 3" class="text-center py-4 text-sm" style="color:var(--muted)">Aucune confrontation pour l'instant.</td>
                   </tr>
                   <tr v-for="(m, i) in d1Matches" :key="'d1-' + i"
                       :id="'d1-match-' + i"
@@ -320,7 +320,7 @@
             </div>
 
             <!-- Classement D1 -->
-            <h5 class="day-standings-title">Classement D1</h5>
+            <h5 class="day-standings-title">Classement du jour</h5>
             <div class="overflow-x-auto table-shell">
               <table class="w-full text-sm standings-table" style="border-collapse:collapse">
                 <thead>
@@ -369,7 +369,7 @@
             <div class="day-division-header day-division-header--d2">
               <div class="day-div-badge day-div-badge--d2">D2</div>
               <h4 class="day-div-title">Division 2</h4>
-              <span class="day-div-count">{{ d2Matches.length }} confrontation(s)</span>
+              <span class="day-div-count">{{ d2Matches.length }} {{ d2Matches.length > 1 ? 'matchs' : 'match' }}</span>
               <button v-if="canEdit" @click="addMatch('d2')" class="btn text-xs ml-auto" title="Ajouter une ligne">+ Ajouter</button>
             </div>
             <div class="overflow-x-auto table-shell" :class="{ 'shell-scroll': d2Matches.length >= 10, 'shell-scroll--edit': canEdit }">
@@ -379,7 +379,7 @@
                     <th class="p-2 text-left sortable-col" @click="onSortHeader('d2', 'p1')" :title="sortTitle('d2', 'p1')">
                       Joueur 1 <span class="sort-indicator">{{ sortIndicator('d2', 'p1') }}</span>
                     </th>
-                    <th class="p-2 text-center">ALLER / RETOUR</th>
+                    <th class="p-2 text-center">Aller · Retour</th>
                     <th class="p-2 text-left sortable-col" @click="onSortHeader('d2', 'p2')" :title="sortTitle('d2', 'p2')">
                       Joueur 2 <span class="sort-indicator">{{ sortIndicator('d2', 'p2') }}</span>
                     </th>
@@ -388,7 +388,7 @@
                 </thead>
                 <tbody>
                   <tr v-if="!d2Matches.length">
-                    <td colspan="4" class="text-center py-4 text-sm" style="color:var(--muted)">Aucune confrontation.</td>
+                    <td :colspan="canEdit ? 4 : 3" class="text-center py-4 text-sm" style="color:var(--muted)">Aucune confrontation pour l'instant.</td>
                   </tr>
                   <tr v-for="(m, i) in d2Matches" :key="'d2-' + i"
                       :id="'d2-match-' + i"
@@ -446,7 +446,7 @@
             </div>
 
             <!-- Classement D2 -->
-            <h5 class="day-standings-title">Classement D2</h5>
+            <h5 class="day-standings-title">Classement du jour</h5>
             <div class="overflow-x-auto table-shell">
               <table class="w-full text-sm standings-table" style="border-collapse:collapse">
                 <thead>
@@ -1647,7 +1647,7 @@ async function printDaySheet() {
 .journees-page {
   position: relative;
   width: 100%;
-  min-height: calc(100dvh - 56px);
+  min-height: calc(100dvh - 64px);
 }
 
 .journees-content {
@@ -1658,10 +1658,7 @@ async function printDaySheet() {
 }
 
 .table-shell {
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  border-radius: 12px;
-  padding: 4px;
-  background: rgba(15, 23, 42, 0.18);
+  padding: .25rem .5rem;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -1669,15 +1666,22 @@ async function printDaySheet() {
 
 .table-shell.shell-scroll { max-height: 340px; overflow-y: auto; scrollbar-width: thin; }
 .table-shell.shell-scroll--edit { max-height: min(70vh, 640px); }
-.table-shell.shell-scroll .matches-table thead th { position: sticky; top: 0; z-index: 2; background: var(--card, #0f172a); }
+.table-shell.shell-scroll .matches-table thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); }
 .table-shell .matches-table thead th,
 .table-shell .standings-table thead th {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  padding-top: .6rem; padding-bottom: .6rem;
 }
 
+.table-shell .matches-table tbody td,
 .table-shell .standings-table tbody td {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--border-soft) 60%, transparent);
+  padding-top: .55rem; padding-bottom: .55rem;
 }
+.table-shell .matches-table tbody tr:last-child td { border-bottom: none; }
+.table-shell .matches-table tbody tr:hover td,
+.table-shell .standings-table tbody tr:hover td { background: rgba(var(--accent-rgb), .05); }
 
 .table-shell .standings-table tbody tr:last-child td {
   border-bottom: none;
@@ -1704,8 +1708,9 @@ async function printDaySheet() {
 .matches-table th:nth-child(3), .matches-table td:nth-child(3) { text-align: left; }
 .matches-table th:nth-child(2), .matches-table td:nth-child(2) { width: 9.5rem; text-align: center; }
 .matches-table th:nth-child(4), .matches-table td:nth-child(4) { width: 2.5rem; }
-.m-legs { display: flex; justify-content: center; align-items: baseline; gap: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.m-leg--ret { opacity: .72; }
+.m-legs { display: flex; justify-content: center; align-items: center; gap: .4rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.m-leg { min-width: 3.1rem; padding: .2rem .5rem; border-radius: 8px; background: var(--input); text-align: center; font-family: var(--font-title); font-size: 1rem; letter-spacing: .02em; }
+.m-leg--ret { background: transparent; border: 1px solid var(--border-soft); color: color-mix(in srgb, var(--text) 78%, var(--muted)); }
 .matches-table .player-id-text { display: block; max-width: none; min-width: 0; }
 
 .matches-table th:nth-child(1),
@@ -1934,23 +1939,23 @@ button[title] {
 .day-divisions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 1rem; }
 
 .day-division-card {
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  border: 1px solid rgba(148,163,184,.12); border-radius: 16px;
-  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--border-soft); border-radius: 16px;
+  overflow: hidden; padding-bottom: .5rem;
 }
 .day-division-header {
   display: flex; align-items: center; gap: .6rem;
-  padding: .7rem 1rem; border-bottom: 1px solid rgba(148,163,184,.1);
-  background: rgba(148,163,184,.03);
+  padding: .85rem 1.1rem; border-bottom: 1px solid var(--border-soft);
+  background: transparent;
 }
-.day-division-header--d1 { border-bottom-color: rgba(34,197,94,.2); background: rgba(34,197,94,.04); }
-.day-division-header--d2 { border-bottom-color: rgba(95,141,255,.2); background: rgba(95,141,255,.04); }
+.day-division-header--d1 { box-shadow: inset 3px 0 0 #22c55e; }
+.day-division-header--d2 { box-shadow: inset 3px 0 0 #5f8dff; }
 .day-div-badge { font-size: .65rem; font-weight: 900; letter-spacing: .08em; padding: 3px 8px; border-radius: 99px; background: rgba(34,197,94,.15); color: #22c55e; }
 .day-div-badge--d2 { background: rgba(95,141,255,.15); color: #5f8dff; }
-.day-div-title { font-size: .88rem; font-weight: 700; }
-.day-div-count { font-size: .72rem; color: var(--muted); }
+.day-div-title { margin: 0; font-family: var(--font-title); font-size: 1.2rem; font-weight: 700; }
+.day-div-count { font-size: .8rem; color: var(--muted); }
 
-.day-standings-title { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 1rem 1rem .5rem; }
+.day-standings-title { font-family: var(--font-title); font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 1.1rem 1.1rem .35rem; padding-top: .9rem; border-top: 1px solid var(--border-soft); }
 
 .day-barrage-card {
   background: color-mix(in srgb, var(--card) 90%, transparent);

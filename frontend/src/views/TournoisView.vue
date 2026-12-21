@@ -493,13 +493,13 @@ function statusVariant(s) {
 }
 
 function statusLabel(s) {
-  return { live: 'LIVE', completed: 'Termine', archived: 'Archive', draft: 'Brouillon' }[s] ?? s
+  return { live: 'En cours', completed: 'Terminé', archived: 'Archivé', draft: 'Brouillon' }[s] ?? s
 }
 
 function formatLabel(f) {
   return {
-    single_elimination: 'Elimination simple',
-    double_elimination: 'Double elimination',
+    single_elimination: 'Élimination simple',
+    double_elimination: 'Double élimination',
     round_robin: 'Round Robin',
     groups_knockout: 'Groupes + Finales',
   }[f] ?? f

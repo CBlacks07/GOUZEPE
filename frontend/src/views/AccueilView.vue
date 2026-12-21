@@ -756,7 +756,7 @@ async function loadNextFixture() {
 .home-page {
   position: relative;
   width: 100%;
-  min-height: calc(100dvh - 56px);
+  min-height: calc(100dvh - 64px);
   overflow: hidden;
 }
 

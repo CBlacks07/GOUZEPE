@@ -1,6 +1,8 @@
 <template>
   <AppLayout season-label="Actualités">
     <div class="page-wrap news-admin">
+      <PageHeader kicker="Club" title="Actualités"
+                  sub="Les annonces affichées aux membres. Une annonce épinglée reste en tête." />
 
       <!-- Créer / modifier -->
       <section class="card mb-4 reveal">
@@ -79,6 +81,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { ref, reactive, onMounted } from 'vue'
 import AppLayout from '@/components/layout/AppLayout.vue'

@@ -1,12 +1,11 @@
 <template>
   <AppLayout season-label="Admin Tekken">
     <div class="page-wrap tk-admin">
-      <div class="mb-6">
-        <h1 class="title">Tekken -- Ladder &amp; Duels</h1>
-      </div>
+      <PageHeader kicker="Tekken" title="Ladder et duels"
+                  sub="Le classement ELO se met à jour à chaque duel classé ou match de tournoi." />
 
       <!-- Onglets -->
-      <div class="tabs">
+      <div class="tabs gz-seg" role="tablist">
         <button :class="['tab', { on: tab === 'ladder' }]" @click="tab='ladder'">
           <ListOrderedIcon class="w-4 h-4" /> Ladder
         </button>
@@ -24,12 +23,12 @@
           <div>
             <h2 class="font-semibold">Classement ELO</h2>
             <p class="text-xs text-gz-muted mt-0.5">
-              Un joueur rejoint le ladder automatiquement des son premier duel ou match de tournoi
-              compte pour le ladder -- aucun ajout ni ELO de depart manuel.
+              Un joueur rejoint le ladder automatiquement dès son premier duel ou match de tournoi
+              compte pour le ladder : pas d'ajout ni d'ELO de départ manuel.
             </p>
           </div>
           <button @click="loadLadder" class="btn text-xs flex items-center gap-1">
-            <RefreshCwIcon class="w-3.5 h-3.5" /> Rafraichir
+            <RefreshCwIcon class="w-3.5 h-3.5" /> Rafraîchir
           </button>
         </div>
 
@@ -53,7 +52,7 @@
               </tr>
               <tr v-else-if="!ladder.length">
                 <td colspan="8" class="text-center text-gz-muted py-8">
-                  Aucun joueur dans le ladder -- il se peuple des le premier duel ou match de tournoi joue.
+                  Aucun joueur dans le ladder : il se remplit dès le premier duel ou match de tournoi joué.
                 </td>
               </tr>
               <tr v-for="(p, i) in ladder" :key="p.player_id">
@@ -89,7 +88,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h2 class="font-semibold">Historique des duels</h2>
           <button @click="loadDuels" class="btn text-xs flex items-center gap-1">
-            <RefreshCwIcon class="w-3.5 h-3.5" /> Rafraichir
+            <RefreshCwIcon class="w-3.5 h-3.5" /> Rafraîchir
           </button>
         </div>
 
@@ -117,7 +116,7 @@
                 <td class="text-gz-muted text-xs whitespace-nowrap">{{ fmtDate(d.played_at) }}</td>
                 <td class="text-xs">
                   <span v-if="d.source === 'tournament'" class="origin-badge origin-tournament" :title="d.tournament_name || ''">
-                    Tournoi<span v-if="d.tournament_name"> -- {{ d.tournament_name }}</span>
+                    Tournoi<span v-if="d.tournament_name"> · {{ d.tournament_name }}</span>
                   </span>
                   <span v-else class="origin-badge origin-duel">Duel libre</span>
                 </td>
@@ -217,7 +216,7 @@
     <BaseModal :open="correctModal" title="Corriger l'ELO" @close="correctModal = false">
       <div v-if="correctTarget" class="space-y-4">
         <p class="text-xs text-gz-muted">
-          {{ correctTarget.name }} ({{ correctTarget.player_id }}) -- ELO actuel : <strong>{{ correctTarget.elo }}</strong>.
+          {{ correctTarget.name }} ({{ correctTarget.player_id }}) · ELO actuel : <strong>{{ correctTarget.elo }}</strong>.
           Reserve aux erreurs de saisie ou litiges : l'attribution normale passe par les duels et les
           matchs de tournoi. Cette action est tracee.
         </p>
@@ -244,6 +243,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { ref, computed, onMounted } from 'vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -402,9 +402,10 @@ onMounted(async () => {
 .tk-admin { max-width: none; }
 .title { font-family: var(--font-title); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 1.5rem; margin-top: .4rem; }
 
-.tabs { display: inline-flex; gap: .35rem; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); margin-bottom: 1.2rem; }
-.tab { display: flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border: none; background: transparent; color: var(--muted); font-family: var(--font-title); font-weight: 700; letter-spacing: .03em; text-transform: uppercase; font-size: .8rem; border-radius: 999px; cursor: pointer; transition: all .18s; }
-.tab.on { background: var(--accent); color: #fff; box-shadow: 0 3px 12px rgba(var(--accent-rgb), .35); }
+.tabs { margin-bottom: 1.25rem; }
+.tab { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 1rem; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 .875rem var(--font-body); cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+.tab:hover { color: var(--text); }
+.tab.on { background: var(--accent); color: #fff; }
 
 .table-shell { border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px; background: color-mix(in srgb, var(--card) 92%, transparent); }
 

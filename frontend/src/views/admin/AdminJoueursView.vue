@@ -286,7 +286,7 @@ async function addPlayer() {
   createMsg.value = 'Enregistrement...'
   try {
     await api.post('/admin/players', { player_id, name, role, main_game })
-    createMsg.value = 'Joueur cree'; createOk.value = true
+    createMsg.value = 'Joueur créé'; createOk.value = true
     newP.value = { player_id: '', name: '', role: 'MEMBRE', main_game: 'efoot' }
     await loadPlayers()
   } catch (e) {

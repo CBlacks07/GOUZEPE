@@ -104,8 +104,8 @@ onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); docum
 .adm-side {
   display: none; flex-direction: column; gap: .15rem;
   width: 14.5rem; flex: none;
-  position: sticky; top: 3.5rem; align-self: flex-start;
-  height: calc(100dvh - 3.5rem); overflow-y: auto;
+  position: sticky; top: 4rem; align-self: flex-start;
+  height: calc(100dvh - 4rem); overflow-y: auto;
   padding: 1.25rem .75rem 1rem;
   border-right: 1px solid var(--border);
   background: color-mix(in srgb, var(--panel) 55%, transparent);
@@ -139,7 +139,7 @@ onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); docum
 }
 
 .adm-mobile {
-  position: sticky; top: 3.5rem; z-index: 30;
+  position: sticky; top: 4rem; z-index: 30;
   background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }

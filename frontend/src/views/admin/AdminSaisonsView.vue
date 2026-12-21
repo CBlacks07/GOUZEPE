@@ -1,20 +1,15 @@
 <template>
   <AppLayout season-label="Administration">
     <div class="page-wrap adm-saisons">
-      <div class="head">
-        <div>
-          <h1 class="title">Saisons</h1>
-          <p class="sub">Saisons eFootball et journées confirmées. La saisie se fait dans <RouterLink to="/admin/journees">Journées</RouterLink>.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
+      <PageHeader kicker="eFootball" title="Saisons">
+        <template #sub>Les saisons et leurs journées confirmées. La saisie des scores se fait dans <RouterLink to="/admin/journees" class="lnk">Journées</RouterLink>.</template>
           <RouterLink to="/admin/journees" class="btn text-sm">
             <CalendarPlusIcon class="w-4 h-4" /> Nouvelle journée
           </RouterLink>
           <button @click="createOpen = true" class="btn-primary text-sm">
             <PlusIcon class="w-4 h-4" /> Créer une saison
           </button>
-        </div>
-      </div>
+      </PageHeader>
 
       <SkeletonBlock v-if="loadingSeasons" :count="4" />
       <div v-else-if="!seasons.length" class="empty">Aucune saison. Crée la première pour commencer.</div>
@@ -115,6 +110,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -259,7 +255,7 @@ onMounted(loadSeasons)
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .title { font-family: var(--font-title); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 1.5rem; }
 .sub { color: var(--muted); margin-top: .25rem; font-size: .9rem; }
-.sub a { color: var(--accent-l); }
+.lnk { color: var(--accent-l); }
 
 .grid-layout { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 @media (min-width: 900px) { .grid-layout { grid-template-columns: 17rem 1fr; align-items: start; } }

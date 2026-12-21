@@ -1,11 +1,25 @@
 ﻿<template>
   <AppLayout season-label="Admin Tournois">
     <div class="page-wrap admin-tournois-wrap">
-      <div class="grid grid-cols-1 xl:grid-cols-[280px_minmax(0,1fr)] gap-3 items-start">
-        <aside class="space-y-4 reveal admin-sidebar">
-          <section class="card">
-            <h2 class="font-semibold text-gz-text mb-4">Nouveau tournoi</h2>
-            <div class="space-y-3">
+      <PageHeader kicker="eFootball" title="Tournois"
+                  sub="Crée un tournoi, inscris les joueurs puis saisis les scores du tableau.">
+        <select v-if="tournaments.length" class="input at-pick" :value="selected?.id || ''" :aria-label="'Tournoi'"
+                @change="pickTournament($event.target.value)">
+          <option value="">Tous les tournois</option>
+          <option v-for="t in tournaments" :key="t.id" :value="t.id">{{ t.name }} · {{ statusLabel(t.status) }}</option>
+        </select>
+        <button type="button" class="btn-primary" :aria-expanded="String(showCreate)" @click="showCreate = !showCreate">
+          <XIcon v-if="showCreate" class="w-4 h-4" /><PlusIcon v-else class="w-4 h-4" />
+          {{ showCreate ? 'Fermer' : 'Nouveau tournoi' }}
+        </button>
+      </PageHeader>
+      <!-- Création : sur toute la largeur, ouverte depuis l'en-tête -->
+      <section v-if="showCreate" class="card at-create reveal">
+        <div class="at-create-head">
+          <h2>Nouveau tournoi</h2>
+          <button type="button" class="btn-ghost" aria-label="Fermer" @click="showCreate = false"><XIcon class="w-4 h-4" /></button>
+        </div>
+        <div class="at-form">
               <div>
                 <label class="label">Nom</label>
                 <input v-model="newT.name" type="text" class="input" placeholder="Cup #1" />
@@ -13,8 +27,8 @@
               <div>
                 <label class="label">Format</label>
                 <select v-model="newT.format" class="input">
-                  <option value="single_elimination">Elimination simple</option>
-                  <option value="double_elimination">Double elimination</option>
+                  <option value="single_elimination">Élimination simple</option>
+                  <option value="double_elimination">Double élimination</option>
                   <option value="round_robin">Round Robin</option>
                   <option value="groups_knockout">Groupes + Finales</option>
                 </select>
@@ -62,43 +76,34 @@
                   </p>
                 </div>
               </div>
-              <button @click="createTournament" :disabled="creating" class="btn-primary w-full justify-center" title="Creer un tournoi">
+              <button @click="createTournament" :disabled="creating" class="btn-primary w-full justify-center at-create-btn" title="Créer un tournoi">
                 <Loader2Icon v-if="creating" class="w-3.5 h-3.5 animate-spin" />
                 <PlusIcon v-else class="w-3.5 h-3.5" />
-                Creer
+                Créer
+              </button>
+        </div>
+      </section>
+
+      <div class="min-w-0 space-y-4">
+          <section v-if="!selected" class="gz-panel reveal delay-1">
+            <header class="gz-panel-head">
+              <h2 class="gz-panel-title">Tournois</h2>
+              <span v-if="!loadingList" class="at-count">{{ tournaments.length }}</span>
+            </header>
+            <div v-if="loadingList" class="at-empty">Chargement…</div>
+            <div v-else-if="!tournaments.length" class="at-empty">
+              <p>Aucun tournoi pour l'instant.</p>
+              <button v-if="!showCreate" type="button" class="btn-primary" @click="showCreate = true"><PlusIcon class="w-4 h-4" /> Nouveau tournoi</button>
+            </div>
+            <div v-else class="at-list">
+              <button v-for="t in tournaments" :key="t.id" type="button" class="gz-row at-row" @click="selectTournament(t)">
+                <span class="gz-row-main">
+                  <span class="gz-row-title">{{ t.name }}</span>
+                  <span class="gz-row-sub">{{ formatLabel(t.format) }}</span>
+                </span>
+                <BaseBadge :variant="statusVariant(t.status)" class="shrink-0">{{ statusLabel(t.status) }}</BaseBadge>
               </button>
             </div>
-          </section>
-
-          <section class="card">
-            <h2 class="font-semibold text-gz-text mb-3">Tournois</h2>
-            <div v-if="loadingList" class="text-gz-muted text-sm text-center py-4">Chargement...</div>
-            <div v-else class="space-y-1 sidebar-scroll pr-1">
-              <button
-                v-for="t in tournaments"
-                :key="t.id"
-                @click="selectTournament(t)"
-                :class="[
-                  'w-full text-left px-2.5 py-1.5 rounded-lg border text-sm transition-all',
-                  selected?.id === t.id
-                    ? 'border-gz-green/50 bg-gz-green/8 text-gz-text shadow-xs'
-                    : 'border-transparent hover:border-gz-border hover:bg-gz-card text-gz-muted'
-                ]"
-                :title="`Ouvrir ${t.name}`"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-medium truncate">{{ t.name }}</span>
-                  <BaseBadge :variant="statusVariant(t.status)" class="text-[10px] shrink-0">{{ statusLabel(t.status) }}</BaseBadge>
-                </div>
-              </button>
-              <p v-if="!tournaments.length" class="text-gz-muted text-sm text-center py-3">Aucun tournoi.</p>
-            </div>
-          </section>
-        </aside>
-
-        <main class="min-w-0 space-y-4">
-          <section v-if="!selected" class="card reveal delay-1 text-gz-muted text-sm py-12 text-center">
-            Selectionne ou cree un tournoi.
           </section>
 
           <template v-else>
@@ -127,10 +132,10 @@
                     @click="generateBracket"
                     :disabled="generating"
                     class="btn-primary w-full sm:w-auto justify-center"
-                    title="Generer le bracket"
+                    title="Générer le tableau"
                   >
                     <Loader2Icon v-if="generating" class="w-3.5 h-3.5 animate-spin" />
-                    Generer le bracket
+                    Générer le tableau
                   </button>
 
                   <button
@@ -146,7 +151,7 @@
                     v-if="selected.status === 'live'"
                     @click="changeStatus('completed')"
                     class="btn w-full sm:w-auto justify-center"
-                    title="Passer en termine"
+                    title="Marquer comme terminé"
                   >
                     Terminer
                   </button>
@@ -324,7 +329,7 @@
                 <textarea
                   v-model="manualNamesText"
                   class="input min-h-[110px]"
-                  placeholder="Un nom par ligne, ou separes par virgules"
+                  placeholder="Un nom par ligne, ou séparés par des virgules"
                 />
                 <div class="flex gap-2 flex-col sm:flex-row">
                   <button @click="applyManualParticipants" class="btn w-full sm:w-auto justify-center" title="Appliquer la liste des participants">
@@ -526,10 +531,10 @@
                         @click="generateKnockoutFromGroups()"
                         :disabled="generatingKnockout"
                         class="btn-primary w-full sm:w-auto justify-center"
-                        title="Generer le tableau final depuis les groupes"
+                        title="Générer le tableau final depuis les groupes"
                       >
                         <Loader2Icon v-if="generatingKnockout" class="w-3.5 h-3.5 animate-spin" />
-                        Generer le tableau final
+                        Générer le tableau final
                       </button>
                     </div>
                   </section>
@@ -537,13 +542,13 @@
               </template>
             </section>
           </template>
-        </main>
       </div>
     </div>
   </AppLayout>
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -575,6 +580,13 @@ const saveGuard = createSaveGuard()
 
 const tournaments = ref([])
 const selected = ref(null)
+const showCreate = ref(false)
+// Liste déroulante de l'en-tête : un id ouvre le tournoi, vide revient à la liste
+function pickTournament(id) {
+  const t = tournaments.value.find((x) => String(x.id) === String(id))
+  if (t) selectTournament(t)
+  else { selected.value = null; selectedTournamentId.value = null }
+}
 const matches = ref([])
 const rrStandings = ref([])
 const groupStandings = ref([])
@@ -830,8 +842,9 @@ async function createTournament() {
       rrMatchMode: 'single',
       rrStandingsMode: 'goals',
     }
+    showCreate.value = false
     selectTournament(t)
-    success('Tournoi cree')
+    success('Tournoi créé')
   } catch (e) {
     toastError(e.response?.data?.error || 'Erreur')
   }
@@ -1275,13 +1288,13 @@ function statusVariant(s) {
 }
 
 function statusLabel(s) {
-  return { live: 'LIVE', completed: 'Termine', archived: 'Archive', draft: 'Brouillon', cancelled: 'Annule' }[s] ?? s
+  return { live: 'En cours', completed: 'Terminé', archived: 'Archivé', draft: 'Brouillon', cancelled: 'Annulé' }[s] ?? s
 }
 
 function formatLabel(f) {
   return {
-    single_elimination: 'Elimination simple',
-    double_elimination: 'Double elimination',
+    single_elimination: 'Élimination simple',
+    double_elimination: 'Double élimination',
     round_robin: 'Round Robin',
     groups_knockout: 'Groupes + Finales',
   }[f] ?? f
@@ -1531,12 +1544,6 @@ async function printTournamentResults() {
   }
 }
 
-@media (min-width: 1280px) {
-  .admin-sidebar {
-    position: sticky;
-    top: 88px;
-  }
-}
 
 @media (max-width: 640px) {
   .admin-tournois-wrap :deep(.card) {
@@ -1552,5 +1559,24 @@ async function printTournamentResults() {
   .admin-tournois-wrap :deep(.card) {
     transition: none !important;
   }
+}
+
+/* En-tête : choix du tournoi */
+.at-pick { width: auto; min-width: 15rem; max-width: 22rem; }
+/* Création sur toute la largeur */
+.at-create { margin-bottom: 1rem; }
+.at-create-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+.at-create-head h2 { margin: 0; font-family: var(--font-title); font-size: 1.2rem; font-weight: 700; }
+.at-form { display: grid; gap: .75rem 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
+.at-create-btn { min-height: 2.5rem; }
+/* Liste des tournois */
+.at-count { font-size: .8rem; font-weight: 600; color: var(--muted); padding: .15rem .6rem; border-radius: 999px; background: var(--input); }
+.at-list { max-height: min(70vh, 720px); overflow-y: auto; }
+.at-row { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+.at-row:hover { background: rgba(var(--accent-rgb), .06); }
+.at-empty { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: 2.5rem 1rem; color: var(--muted); text-align: center; }
+.at-empty p { margin: 0; }
+@media (max-width: 640px) {
+  .at-pick { flex: 1; min-width: 0; max-width: none; }
 }
 </style>

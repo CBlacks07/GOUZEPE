@@ -1,6 +1,8 @@
 ﻿<template>
   <AppLayout season-label="Sauvegardes">
     <div class="page-wrap backups-wrap space-y-4">
+      <PageHeader kicker="Club" title="Sauvegardes"
+                  sub="Copies de la base de données : automatiques chaque semaine, ou manuelles avant une grosse modification." />
       <section class="grid grid-cols-1 xl:grid-cols-2 gap-4 reveal">
         <article class="card">
           <h2 class="font-semibold text-gz-text mb-3 flex items-center gap-2">
@@ -13,11 +15,11 @@
           </p>
           <div v-else class="text-sm text-gz-text space-y-1.5">
             <p>
-              Planification: samedi
-              <strong>{{ pad(schedule.hour) }}:{{ pad(schedule.minute) }} UTC</strong>
+              Chaque samedi à
+              <strong>{{ pad(schedule.hour) }}:{{ pad(schedule.minute) }}</strong> (heure UTC)
             </p>
             <p v-if="schedule.nextRun" class="text-gz-muted">
-              Prochaine exécution : {{ fmtDate(schedule.nextRun) }} (local) • {{ fmtUTC(schedule.nextRun) }} UTC
+              Prochaine sauvegarde : {{ fmtDate(schedule.nextRun) }}
             </p>
           </div>
         </article>
@@ -32,7 +34,7 @@
               @click="createBackup"
               :disabled="creating"
               class="btn-primary w-full sm:w-auto justify-center flex items-center gap-1.5"
-              title="Creer une sauvegarde manuelle"
+              title="Créer une sauvegarde manuelle"
             >
               <Loader2Icon v-if="creating" class="w-3.5 h-3.5 animate-spin" />
               <DatabaseIcon v-else class="w-3.5 h-3.5" />
@@ -73,7 +75,7 @@
           <div class="flex items-center gap-3">
             <h2 class="font-semibold text-gz-text">Historique des sauvegardes</h2>
             <span class="text-xs text-gz-muted border border-gz-border rounded-full px-2 py-0.5">
-              Etat: {{ running ? 'busy' : 'idle' }}
+              {{ running ? 'Sauvegarde en cours' : 'Prêt' }}
             </span>
           </div>
           <button @click="loadBackups" class="btn py-1 px-2 text-xs flex items-center gap-1" title="Rafraîchir la liste">
@@ -107,9 +109,9 @@
                     <button
                       @click="downloadBackup(b.name)"
                       class="btn py-1 px-2 text-xs flex items-center gap-1"
-                      title="Telecharger cette sauvegarde"
+                      title="Télécharger cette sauvegarde"
                     >
-                      <DownloadIcon class="w-3 h-3" /> Telecharger
+                      <DownloadIcon class="w-3 h-3" /> Télécharger
                     </button>
                     <button
                       @click="restoreExisting(b.name)"
@@ -137,6 +139,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
 import { ref, computed, onMounted } from 'vue'
@@ -251,7 +254,7 @@ async function deleteBackup(fileName) {
 async function restoreFromUpload() {
   const inp = fileInput.value
   if (!inp?.files?.length) {
-    toast('Selectionne un fichier .sql', false)
+    toast('Sélectionne un fichier .sql', false)
     return
   }
   const file = inp.files[0]
@@ -291,9 +294,6 @@ function fmtDate(s) {
   return s ? new Date(s).toLocaleString('fr-FR') : '-'
 }
 
-function fmtUTC(s) {
-  return s ? new Date(s).toUTCString().slice(0, -4) : '-'
-}
 
 function bytesFmt(n) {
   const b = Number(n || 0)

@@ -35,16 +35,14 @@
           <!-- Résultat pills -->
           <div class="mb-4">
             <label class="label mb-2">Résultat</label>
-            <div class="flex gap-2 flex-wrap">
-              <button v-for="opt in resultOptions" :key="opt.v"
-                @click="form.result = opt.v"
-                :class="['px-4 py-2 rounded-full border text-sm font-bold transition-all',
-                         form.result === opt.v ? opt.activeClass : 'border-gz-border bg-gz-card text-gz-text hover:border-gz-border/80']"
-                :aria-pressed="form.result === opt.v">
+            <div class="gz-seg duel-res" role="radiogroup" aria-label="Résultat">
+              <button v-for="opt in resultOptions" :key="opt.v" type="button" role="radio"
+                :aria-checked="String(form.result === opt.v)" :class="{ on: form.result === opt.v }"
+                @click="form.result = opt.v">
                 {{ opt.label }}
               </button>
             </div>
-            <p class="text-xs text-gz-muted mt-2">L'historique retient uniquement V/N/D (pas de score).</p>
+            <p class="text-xs text-gz-muted mt-2">Seul le résultat est enregistré, pas le score.</p>
           </div>
 
           <div class="flex gap-3 flex-col sm:flex-row sm:items-end mb-3">
@@ -224,9 +222,9 @@ const loadingHist = ref(false)
 const historyColspan = computed(() => (auth.isAdmin ? 6 : 5))
 
 const resultOptions = [
-  { v: 'A', label: 'A gagne', activeClass: 'border-gz-green/60 bg-gz-green/15 text-(--green-l)' },
+  { v: 'A', label: 'A gagné', activeClass: 'border-gz-green/60 bg-gz-green/15 text-(--green-l)' },
   { v: 'D', label: 'Nul',     activeClass: 'border-gz-border bg-gz-border/30 text-gz-text' },
-  { v: 'B', label: 'B gagne', activeClass: 'border-gz-blue/60 bg-gz-blue/15 text-(--blue-l)' },
+  { v: 'B', label: 'B gagné', activeClass: 'border-gz-blue/60 bg-gz-blue/15 text-(--blue-l)' },
 ]
 
 // ── Computed ───────────────────────────────────────────────────
@@ -370,7 +368,7 @@ function fmtDate(s) {
 }
 function resultLabel(d) {
   const a = +d.score_a, b = +d.score_b
-  return a > b ? 'A gagne' : a < b ? 'B gagne' : 'Nul'
+  return a > b ? 'A gagné' : a < b ? 'B gagné' : 'Nul'
 }
 function resultClass(d) {
   const a = +d.score_a, b = +d.score_b

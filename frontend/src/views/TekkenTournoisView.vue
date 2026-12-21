@@ -476,7 +476,7 @@ async function selectTournament(t, { quiet = false } = {}) {
 }
 
 function statusLabel(s) {
-  return { live: 'LIVE', completed: 'Terminé', archived: 'Archivé', draft: 'Brouillon' }[s] ?? s
+  return { live: 'En cours', completed: 'Terminé', archived: 'Archivé', draft: 'Brouillon' }[s] ?? s
 }
 
 function formatLabel(f) {

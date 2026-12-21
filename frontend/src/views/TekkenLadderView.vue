@@ -5,7 +5,7 @@
                   sub="Chaque duel classé entre membres fait monter ou descendre ta cote." />
 
       <!-- Onglets -->
-      <div class="tabs">
+      <div class="tabs gz-seg" role="tablist">
         <button :class="['tab', { on: tab === 'ladder' }]" @click="tab='ladder'">
           <ListOrderedIcon class="w-4 h-4" /> Classement
         </button>
@@ -61,7 +61,7 @@
                 <td class="text-center text-gz-muted col-opt">{{ winRate(p) }}%</td>
                 <td class="text-center">
                   <span :class="p.streak > 0 ? 'streak-win' : p.streak < 0 ? 'streak-loss' : 'text-gz-muted'">
-                    {{ p.streak > 0 ? 'W' + p.streak : p.streak < 0 ? 'L' + Math.abs(p.streak) : '--' }}
+                    {{ p.streak > 0 ? p.streak + ' V' : p.streak < 0 ? Math.abs(p.streak) + ' D' : '-' }}
                   </span>
                 </td>
                 <td class="text-center font-semibold col-opt">{{ p.best_streak }}</td>
@@ -153,9 +153,10 @@ onMounted(async () => {
 <style scoped>
 .tk-page { max-width: none; }
 
-.tabs { display: inline-flex; gap: .35rem; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); margin-bottom: 1.2rem; }
-.tab { display: flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border: none; background: transparent; color: var(--muted); font-family: var(--font-title); font-weight: 700; letter-spacing: .03em; text-transform: uppercase; font-size: .8rem; border-radius: 999px; cursor: pointer; transition: all .18s; }
-.tab.on { background: var(--accent); color: #fff; box-shadow: 0 3px 12px rgba(var(--accent-rgb), .35); }
+.tabs { margin-bottom: 1.25rem; }
+.tab { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: 0 1rem; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font: 600 .875rem var(--font-body); cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+.tab:hover { color: var(--text); }
+.tab.on { background: var(--accent); color: #fff; }
 
 .empty { color: var(--muted); padding: 2rem 0; text-align: center; }
 

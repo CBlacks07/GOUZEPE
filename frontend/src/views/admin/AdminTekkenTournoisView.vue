@@ -1,11 +1,25 @@
 <template>
   <AppLayout :season-label="isJournee ? 'Admin Journées Tekken' : 'Admin Tournois Tekken'">
     <div class="page-wrap admin-tournois-wrap">
-      <div class="grid grid-cols-1 xl:grid-cols-[280px_minmax(0,1fr)] gap-3 items-start">
-        <aside class="space-y-4 reveal admin-sidebar">
-          <section class="card">
-            <h2 class="font-semibold text-gz-text mb-4">{{ isJournee ? 'Nouvelle journée' : 'Nouveau tournoi' }}</h2>
-            <div class="space-y-3">
+      <PageHeader kicker="Tekken" :title="isJournee ? 'Journées' : 'Tournois'"
+                  :sub="isJournee ? 'Crée une journée de championnat, inscris les joueurs puis saisis les scores.' : 'Crée un tournoi, inscris les joueurs puis saisis les scores du tableau.'">
+        <select v-if="tournaments.length" class="input at-pick" :value="selected?.id || ''" :aria-label="isJournee ? 'Journée' : 'Tournoi'"
+                @change="pickTournament($event.target.value)">
+          <option value="">{{ isJournee ? 'Toutes les journées' : 'Tous les tournois' }}</option>
+          <option v-for="t in tournaments" :key="t.id" :value="t.id">{{ t.name }} · {{ statusLabel(t.status) }}</option>
+        </select>
+        <button type="button" class="btn-primary" :aria-expanded="String(showCreate)" @click="showCreate = !showCreate">
+          <XIcon v-if="showCreate" class="w-4 h-4" /><PlusIcon v-else class="w-4 h-4" />
+          {{ showCreate ? 'Fermer' : (isJournee ? 'Nouvelle journée' : 'Nouveau tournoi') }}
+        </button>
+      </PageHeader>
+      <!-- Création : sur toute la largeur, ouverte depuis l'en-tête -->
+      <section v-if="showCreate" class="card at-create reveal">
+        <div class="at-create-head">
+          <h2>{{ isJournee ? 'Nouvelle journée' : 'Nouveau tournoi' }}</h2>
+          <button type="button" class="btn-ghost" aria-label="Fermer" @click="showCreate = false"><XIcon class="w-4 h-4" /></button>
+        </div>
+        <div class="at-form">
               <div>
                 <label class="label">Nom</label>
                 <input v-model="newT.name" type="text" class="input" :placeholder="isJournee ? 'Journée du 27/09' : 'Cup #1'" />
@@ -57,47 +71,38 @@
                   </div>
                   <p class="text-[11px] text-gz-muted leading-snug">
                     <span v-if="newT.countsForTitle">Les resultats impacteront le classement ELO.</span>
-                    <span v-else>Tournoi amical -- sans impact sur le ladder ELO.</span>
+                    <span v-else>Tournoi amical : sans effet sur le ladder ELO.</span>
                   </p>
                 </div>
               </div>
-              <button @click="createTournament" :disabled="creating" class="btn-primary w-full justify-center" :title="isJournee ? 'Créer une journée' : 'Créer un tournoi'">
+              <button @click="createTournament" :disabled="creating" class="btn-primary w-full justify-center at-create-btn" :title="isJournee ? 'Créer une journée' : 'Créer un tournoi'">
                 <Loader2Icon v-if="creating" class="w-3.5 h-3.5 animate-spin" />
                 <PlusIcon v-else class="w-3.5 h-3.5" />
                 Créer
               </button>
-            </div>
-          </section>
+        </div>
+      </section>
 
-          <section class="card">
-            <h2 class="font-semibold text-gz-text mb-3">{{ isJournee ? 'Journées de la saison' : 'Tournois' }}</h2>
-            <div v-if="loadingList" class="text-gz-muted text-sm text-center py-4">Chargement...</div>
-            <div v-else class="space-y-1 sidebar-scroll pr-1">
-              <button
-                v-for="t in tournaments"
-                :key="t.id"
-                @click="selectTournament(t)"
-                :class="[
-                  'w-full text-left px-2.5 py-1.5 rounded-lg border text-sm transition-all',
-                  selected?.id === t.id
-                    ? 'border-gz-green/50 bg-gz-green/8 text-gz-text shadow-xs'
-                    : 'border-transparent hover:border-gz-border hover:bg-gz-card text-gz-muted'
-                ]"
-                :title="`Ouvrir ${t.name}`"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-medium truncate">{{ t.name }}</span>
-                  <BaseBadge :variant="statusVariant(t.status)" class="text-[10px] shrink-0">{{ statusLabel(t.status) }}</BaseBadge>
-                </div>
+      <div class="min-w-0 space-y-4">
+          <section v-if="!selected" class="gz-panel reveal delay-1">
+            <header class="gz-panel-head">
+              <h2 class="gz-panel-title">{{ isJournee ? 'Journées de la saison' : 'Tournois' }}</h2>
+              <span v-if="!loadingList" class="at-count">{{ tournaments.length }}</span>
+            </header>
+            <div v-if="loadingList" class="at-empty">Chargement…</div>
+            <div v-else-if="!tournaments.length" class="at-empty">
+              <p>{{ isJournee ? 'Aucune journée pour l\'instant.' : 'Aucun tournoi pour l\'instant.' }}</p>
+              <button v-if="!showCreate" type="button" class="btn-primary" @click="showCreate = true"><PlusIcon class="w-4 h-4" /> {{ isJournee ? 'Nouvelle journée' : 'Nouveau tournoi' }}</button>
+            </div>
+            <div v-else class="at-list">
+              <button v-for="t in tournaments" :key="t.id" type="button" class="gz-row at-row" @click="selectTournament(t)">
+                <span class="gz-row-main">
+                  <span class="gz-row-title">{{ t.name }}</span>
+                  <span class="gz-row-sub">{{ formatLabel(t.format) }}</span>
+                </span>
+                <BaseBadge :variant="statusVariant(t.status)" class="shrink-0">{{ statusLabel(t.status) }}</BaseBadge>
               </button>
-              <p v-if="!tournaments.length" class="text-gz-muted text-sm text-center py-3">{{ isJournee ? 'Aucune journée.' : 'Aucun tournoi.' }}</p>
             </div>
-          </section>
-        </aside>
-
-        <main class="min-w-0 space-y-4">
-          <section v-if="!selected" class="card reveal delay-1 text-gz-muted text-sm py-12 text-center">
-            {{ isJournee ? 'Sélectionne ou crée une journée Tekken.' : 'Sélectionne ou crée un tournoi Tekken.' }}
           </section>
 
           <template v-else>
@@ -543,13 +548,13 @@
               </template>
             </section>
           </template>
-        </main>
       </div>
     </div>
   </AppLayout>
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
@@ -597,6 +602,13 @@ const saveGuard = createSaveGuard()
 
 const tournaments = ref([])
 const selected = ref(null)
+const showCreate = ref(false)
+// Liste déroulante de l'en-tête : un id ouvre le tournoi, vide revient à la liste
+function pickTournament(id) {
+  const t = tournaments.value.find((x) => String(x.id) === String(id))
+  if (t) selectTournament(t)
+  else { selected.value = null; selectedTournamentId.value = null }
+}
 const matches = ref([])
 const rrStandings = ref([])
 const groupStandings = ref([])
@@ -853,6 +865,7 @@ async function createTournament() {
       countsForTitle: false,
       rrMatchMode: 'single',
     }
+    showCreate.value = false
     selectTournament(t)
     success(isJournee ? 'Journée créée' : 'Tournoi créé')
   } catch (e) {
@@ -1324,7 +1337,7 @@ function statusVariant(s) {
 }
 
 function statusLabel(s) {
-  return { live: 'LIVE', completed: 'Terminé', archived: 'Archivé', draft: 'Brouillon', cancelled: 'Annulé' }[s] ?? s
+  return { live: 'En cours', completed: 'Terminé', archived: 'Archivé', draft: 'Brouillon', cancelled: 'Annulé' }[s] ?? s
 }
 
 function formatLabel(f) {
@@ -1561,12 +1574,6 @@ async function printTournamentResults() {
   }
 }
 
-@media (min-width: 1280px) {
-  .admin-sidebar {
-    position: sticky;
-    top: 88px;
-  }
-}
 
 @media (max-width: 640px) {
   .admin-tournois-wrap :deep(.card) {
@@ -1582,5 +1589,24 @@ async function printTournamentResults() {
   .admin-tournois-wrap :deep(.card) {
     transition: none !important;
   }
+}
+
+/* En-tête : choix du tournoi */
+.at-pick { width: auto; min-width: 15rem; max-width: 22rem; }
+/* Création sur toute la largeur */
+.at-create { margin-bottom: 1rem; }
+.at-create-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: .75rem; }
+.at-create-head h2 { margin: 0; font-family: var(--font-title); font-size: 1.2rem; font-weight: 700; }
+.at-form { display: grid; gap: .75rem 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: end; }
+.at-create-btn { min-height: 2.5rem; }
+/* Liste des tournois */
+.at-count { font-size: .8rem; font-weight: 600; color: var(--muted); padding: .15rem .6rem; border-radius: 999px; background: var(--input); }
+.at-list { max-height: min(70vh, 720px); overflow-y: auto; }
+.at-row { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+.at-row:hover { background: rgba(var(--accent-rgb), .06); }
+.at-empty { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: 2.5rem 1rem; color: var(--muted); text-align: center; }
+.at-empty p { margin: 0; }
+@media (max-width: 640px) {
+  .at-pick { flex: 1; min-width: 0; max-width: none; }
 }
 </style>

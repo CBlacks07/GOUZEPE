@@ -2,55 +2,32 @@
   <AppLayout :season-label="currentSeasonName">
     <div class="page-wrap classement-wrap">
       <PageHeader kicker="eFootball" title="Classement"
-                  sub="Moyenne de points sur les journées confirmées. Il faut avoir joué assez de journées pour être classé." />
-
-      <!-- Filtres -->
-      <div class="flex flex-wrap gap-3 items-end mb-4 reveal controls-bar">
-        <div>
-          <label class="label">Saison</label>
-          <select v-model="selectedSeason" @change="onSeasonChange" class="input w-52">
-            <option v-for="s in seasons" :key="s.id" :value="s.id">
-              {{ s.name }}{{ s.is_closed ? ' (clôturée)' : '' }}
-            </option>
-          </select>
-        </div>
-        <button @click="printSeasonA4" class="btn text-sm" title="Imprimer le classement saison au format A4">
-          <PrinterIcon class="w-4 h-4" /> Imprimer saison
+                  sub="Moyenne de points sur les journées confirmées. Il faut avoir joué assez de journées pour être classé.">
+        <select v-model="selectedSeason" @change="onSeasonChange" class="input cl-season" aria-label="Saison">
+          <option v-for="s in seasons" :key="s.id" :value="s.id">
+            Saison {{ s.name }}{{ s.is_closed ? ' (clôturée)' : '' }}
+          </option>
+        </select>
+        <button @click="printSeasonA4" class="btn" title="Imprimer le classement de la saison au format A4">
+          <PrinterIcon class="w-4 h-4" /> Imprimer
         </button>
-        <button @click="load" class="btn" :disabled="loading">
+        <button @click="load" class="btn" :disabled="loading" title="Actualiser" aria-label="Actualiser">
           <RefreshCwIcon class="w-4 h-4" :class="{ 'animate-spin': loading }" />
         </button>
-      </div>
-
-      <!-- Journée selector -->
-      <div class="flex flex-wrap gap-2 items-center mb-6 reveal delay-1 controls-day">
-        <span class="text-sm" style="color:var(--muted)">Revoir une journée :</span>
-        <select v-model="selectedDay" class="input w-52">
-          <option value="">— choisir —</option>
-          <option v-for="d in confirmedDays" :key="d" :value="d">{{ fmtDate(d) }}</option>
-        </select>
-        <button :disabled="!selectedDay" @click="viewDay" class="btn text-sm">Afficher</button>
-        <button :disabled="!selectedDay" @click="printSelectedDay" class="btn text-sm" title="Imprimer cette journée au format PDF">
-          Imprimer cette journée
-        </button>
-        <RouterLink v-if="auth.isAdmin && selectedDay" :to="{ path: '/admin/journees', query: { day: selectedDay } }"
-                    class="btn-primary text-sm" title="Ouvrir cette journée dans l'espace admin">
-          Modifier
-        </RouterLink>
-      </div>
+      </PageHeader>
 
       <!-- Onglets -->
-      <div class="cl-tabs reveal delay-1">
-        <button class="cl-tab" :class="{ 'cl-tab--on': clTab === 'general' }" @click="selectClTab('general')">
-          <BarChart2Icon class="w-4 h-4" /> Classement général
+      <div class="gz-seg cl-seg reveal" role="tablist" aria-label="Vues du classement">
+        <button role="tab" :aria-selected="String(clTab === 'general')" @click="selectClTab('general')">
+          <BarChart2Icon class="w-4 h-4" /> Général
         </button>
-        <button class="cl-tab" :class="{ 'cl-tab--on': clTab === 'compare' }" @click="selectClTab('compare')">
+        <button role="tab" :aria-selected="String(clTab === 'compare')" @click="selectClTab('compare')">
           <ArrowLeftRightIcon class="w-4 h-4" /> Comparateur
         </button>
-        <button class="cl-tab" :class="{ 'cl-tab--on': clTab === 'tournois' }" @click="selectClTab('tournois')">
-          <TrophyIcon class="w-4 h-4" /> Tournois saison
+        <button role="tab" :aria-selected="String(clTab === 'tournois')" @click="selectClTab('tournois')">
+          <TrophyIcon class="w-4 h-4" /> Tournois
         </button>
-        <button class="cl-tab" :class="{ 'cl-tab--on': clTab === 'streak' }" @click="selectClTab('streak')">
+        <button role="tab" :aria-selected="String(clTab === 'streak')" @click="selectClTab('streak')">
           <FlameIcon class="w-4 h-4" /> Séries
         </button>
       </div>
@@ -58,31 +35,36 @@
       <!-- Onglet : Classement général -->
       <div v-if="clTab === 'general'">
 
-      <div class="flex flex-wrap gap-3 items-end mb-4 reveal delay-1">
-        <div>
-          <label class="label">Recherche</label>
-          <input v-model="search" type="text" class="input w-52" placeholder="Nom ou ID joueur…" />
+      <!-- Barre d'outils : recherche, colonnes, revoir une journée -->
+      <div class="cl-toolbar reveal delay-1">
+        <div class="cl-search">
+          <SearchIcon class="cl-search-ic" aria-hidden="true" />
+          <input v-model="search" type="search" class="input" placeholder="Chercher un joueur…" aria-label="Chercher un joueur" />
         </div>
-        <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--muted)">
-          <input type="checkbox" v-model="showWin" class="w-4 h-4" /> Vict. %
-        </label>
-        <label class="flex items-center gap-2 text-sm cursor-pointer" style="color:var(--muted)">
-          <input type="checkbox" v-model="showForm" class="w-4 h-4" /> Forme (5)
-        </label>
-      </div>
-
-      <!-- Seuil -->
-      <div class="flex flex-wrap gap-4 items-center mb-4 reveal delay-1 controls-meta">
-        <p class="text-xs" style="color:var(--muted)">
-          Seuil de classement : <strong>{{ threshold }}</strong> journée(s) jouée(s), soit 25 % des journées de la saison
-        </p>
+        <label class="cl-toggle"><input type="checkbox" v-model="showWin" /> Taux de victoire</label>
+        <label class="cl-toggle"><input type="checkbox" v-model="showForm" /> Forme</label>
+        <div class="cl-day">
+          <select v-model="selectedDay" class="input" aria-label="Revoir une journée">
+            <option value="">Revoir une journée…</option>
+            <option v-for="d in confirmedDays" :key="d" :value="d">{{ fmtDate(d) }}</option>
+          </select>
+          <button :disabled="!selectedDay" @click="viewDay" class="btn">Afficher</button>
+          <button :disabled="!selectedDay" @click="printSelectedDay" class="btn" title="Imprimer cette journée au format PDF" aria-label="Imprimer cette journée">
+            <PrinterIcon class="w-4 h-4" />
+          </button>
+          <RouterLink v-if="auth.isAdmin && selectedDay" :to="{ path: '/admin/journees', query: { day: selectedDay } }"
+                      class="btn-primary" title="Ouvrir cette journée dans l'espace admin">Modifier</RouterLink>
+        </div>
       </div>
 
       <div v-if="loading" class="text-center py-12" style="color:var(--muted)">Chargement…</div>
       <template v-else>
 
         <!-- Table Classés -->
-        <h3 class="text-base font-bold mb-3">Classés ({{ threshold }} journées ou plus)</h3>
+        <div class="cl-sec-head">
+          <h2 class="gz-section-title">Classés</h2>
+          <span class="cl-sec-note">{{ threshold }} journées jouées ou plus, soit 25 % des journées de la saison</span>
+        </div>
         <div class="table-shell tbl-bleed overflow-x-auto mb-8 reveal delay-2">
           <table class="data-table">
             <thead>
@@ -91,7 +73,7 @@
                 <th>Nom</th>
                 <th class="text-center col-opt">ID</th>
                 <th class="text-center">Total</th>
-                <th class="text-center col-opt">Particip.</th>
+                <th class="text-center col-opt">Journées</th>
                 <th class="text-center">Moyenne</th>
                 <th class="text-center col-opt">Titres D1</th>
                 <th class="text-center col-opt">Titres D2</th>
@@ -117,7 +99,7 @@
                   <div v-if="row.name && row.name !== row.id" class="cell-id-top">{{ row.id }}</div>
                   <div class="name-cell">
                     <button @click="openPlayerTitles(row)"
-                            class="text-sm underline" style="background:none;border:none;color:inherit;cursor:pointer;padding:0">
+                            class="cl-name" style="background:none;border:none;color:inherit;cursor:pointer;padding:0">
                       {{ row.name || row.id }}
                     </button>
                     <span class="text-xs px-1.5 py-0.5 rounded-sm" style="background:rgba(37,99,235,.15);color:#60a5fa">
@@ -154,7 +136,10 @@
         </div>
 
         <!-- Table Non Classés -->
-        <h3 class="text-base font-bold mb-3">Non classés (moins de {{ threshold }} journées)</h3>
+        <div class="cl-sec-head">
+          <h2 class="gz-section-title">Non classés</h2>
+          <span class="cl-sec-note">moins de {{ threshold }} journées jouées</span>
+        </div>
         <div class="table-shell tbl-bleed overflow-x-auto reveal delay-2">
           <table class="data-table" style="opacity:.8">
             <thead>
@@ -162,7 +147,7 @@
                 <th>Nom</th>
                 <th class="text-center col-opt">ID</th>
                 <th class="text-center">Total</th>
-                <th class="text-center col-opt">Particip.</th>
+                <th class="text-center col-opt">Journées</th>
                 <th class="text-center">Moyenne</th>
                 <th class="text-center col-opt">Titres D1</th>
                 <th class="text-center col-opt">Titres D2</th>
@@ -575,7 +560,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useSiteSettings } from '@/stores/siteSettings'
 import { useToast } from '@/composables/useToast'
 import { useSessionState } from '@/composables/useSessionState'
-import { ArrowLeftRightIcon, RefreshCwIcon, Loader2Icon, PrinterIcon, TrophyIcon, FlameIcon, BarChart2Icon } from 'lucide-vue-next'
+import { ArrowLeftRightIcon, RefreshCwIcon, Loader2Icon, PrinterIcon, TrophyIcon, FlameIcon, BarChart2Icon, SearchIcon } from 'lucide-vue-next'
 
 const api    = useAPI()
 const auth   = useAuthStore()
@@ -1537,40 +1522,12 @@ function openPlayerTitles(row) {
 }
 
 .table-shell {
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--card) 90%, transparent);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  background: var(--panel);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.table-shell:hover {
-  border-color: color-mix(in srgb, var(--border) 68%, #60a5fa 32%);
-  box-shadow: 0 10px 24px rgba(2, 6, 23, 0.2);
-  transform: translateY(-1px);
-}
-
-.controls-bar,
-.controls-meta,
-.controls-day {
-  position: relative;
-}
-
-:root.light .controls-bar,
-:root.light .controls-meta,
-:root.light .controls-day {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(33, 51, 98, 0.14);
-  border-radius: 12px;
-  padding: 10px 12px;
-  box-shadow: 0 6px 14px rgba(14, 27, 58, 0.08);
-}
-
-:root.light .controls-meta p,
-:root.light .controls-day span {
-  color: #495d87 !important;
 }
 
 :root.light .table-shell {
@@ -1655,19 +1612,31 @@ function openPlayerTitles(row) {
 .rank-silver { background: #94a3b8; color: #fff; }
 .rank-bronze { background: #b45309; color: #fff; }
 
-/* Onglets Classement (Classement général / Comparateur / Tournois saison / Séries) */
-.cl-tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-.cl-tab {
-  display: flex; align-items: center; gap: .4rem;
-  padding: .5rem 1rem; border-radius: 10px;
-  font-size: .82rem; font-weight: 600;
-  background: transparent; border: 1px solid var(--border); color: var(--muted);
-  cursor: pointer; transition: all .15s;
+/* Onglets et barre d'outils */
+.cl-season { width: auto; min-width: 12rem; }
+.cl-seg { margin-bottom: 1rem; }
+.cl-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem;
+  padding: .75rem; margin-bottom: 1.5rem;
+  background: var(--panel); border: 1px solid var(--border-soft); border-radius: 16px;
 }
-.cl-tab:hover { color: var(--text); border-color: rgba(148,163,184,.3); }
-.cl-tab--on {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-color: var(--accent); color: var(--accent);
+.cl-search { position: relative; flex: 1 1 14rem; max-width: 20rem; }
+.cl-search .input { padding-left: 2.2rem; }
+.cl-search-ic { position: absolute; left: .75rem; top: 50%; translate: 0 -50%; width: 1rem; height: 1rem; color: var(--muted); pointer-events: none; }
+.cl-toggle { display: inline-flex; align-items: center; gap: .45rem; font-size: .875rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.cl-toggle input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+.cl-day { display: flex; gap: .5rem; align-items: center; margin-left: auto; flex-wrap: wrap; }
+.cl-day .input { width: auto; min-width: 13rem; }
+.cl-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem; margin-bottom: .75rem; }
+.cl-sec-note { font-size: .85rem; color: var(--muted); }
+.cl-name { font-weight: 600; font-size: .9rem; text-decoration: none; }
+.cl-name:hover { color: var(--accent-l) !important; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .cl-season { flex: 1; min-width: 0; }
+  .cl-seg { width: 100%; }
+  .cl-search { max-width: none; flex-basis: 100%; }
+  .cl-day { margin-left: 0; width: 100%; }
+  .cl-day .input { flex: 1; min-width: 0; }
 }
 
 /* Meilleures séries */

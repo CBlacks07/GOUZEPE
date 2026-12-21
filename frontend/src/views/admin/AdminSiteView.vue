@@ -2,19 +2,14 @@
   <AppLayout season-label="Apparence du site">
     <div class="page-wrap site-admin">
 
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5 site-bar">
-        <div>
-          <h1 class="text-xl font-bold" style="font-family:var(--font-title);letter-spacing:.04em;text-transform:uppercase">Apparence &amp; Contenu du site</h1>
-          <p class="text-sm" style="color:var(--muted)">Personnalise textes, logo, fond et couleurs. Les changements s'appliquent à tout le site.</p>
-        </div>
-        <div class="flex gap-2 items-center">
+      <PageHeader kicker="Club" title="Apparence du site"
+                  sub="Textes, logo, fond et couleurs. Les changements s'appliquent à tout le site.">
           <span v-if="dirty" class="dirty-tag">Modifications non enregistrées</span>
           <button class="btn" @click="resetDefaults">Réinitialiser</button>
           <button class="btn-primary" :disabled="saving || !dirty" title="Enregistrer (Ctrl+S)" @click="save">
             <Loader2Icon v-if="saving" class="w-4 h-4 animate-spin" /> Enregistrer
           </button>
-        </div>
-      </div>
+      </PageHeader>
 
       <p v-if="msg" class="mb-4 text-sm" :class="msgOk ? 'text-gz-green' : 'text-gz-red'">{{ msg }}</p>
 
@@ -266,6 +261,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
