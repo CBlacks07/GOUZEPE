@@ -1,12 +1,8 @@
 <template>
   <AdaptiveLayout season-label="Tekken · Journées">
     <div class="page-wrap tkj">
-      <div class="tkj-top">
-        <div>
-          <h1 class="tkj-h1">Journées Tekken</h1>
-          <p class="tkj-lead">Le championnat du club : chaque victoire rapporte des points, chaque match compte pour l'ELO.</p>
-        </div>
-        <div class="flex items-end gap-2">
+      <PageHeader kicker="Tekken" title="Journées"
+                  sub="Le championnat du club : chaque victoire rapporte des points, chaque match compte pour l'ELO.">
           <div>
             <label class="label" for="tkj-season">Saison</label>
             <select id="tkj-season" v-model="seasonId" class="input w-52" @change="loadJournees">
@@ -16,8 +12,7 @@
           <RouterLink to="/tekken/classement" class="btn text-sm">
             <BarChart2Icon class="w-4 h-4" /> Classement
           </RouterLink>
-        </div>
-      </div>
+      </PageHeader>
 
       <div v-if="loadingList" class="tkj-empty"><Loader2Icon class="w-5 h-5 animate-spin inline" /> Chargement…</div>
       <div v-else-if="!journees.length" class="tkj-empty">Aucune journée Tekken pour cette saison.</div>
@@ -44,6 +39,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AdaptiveLayout from '@/components/layout/AdaptiveLayout.vue'
@@ -129,10 +125,7 @@ function shortDate(v) {
 </script>
 
 <style scoped>
-.tkj-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-.tkj-h1 { font-family: var(--font-title); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.4rem); text-transform: uppercase; letter-spacing: .03em; line-height: 1.05; }
-.tkj-lead { color: var(--muted); margin-top: .35rem; max-width: 42rem; }
-.tkj-empty { color: var(--muted); padding: 2.5rem 0; text-align: center; }
+.tkj-empty { color: var(--muted); padding: 2.5rem 1.25rem; text-align: center; background: var(--panel); border: 1px solid var(--border-soft); border-radius: 16px; }
 
 .tkj-list { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .4rem; margin-bottom: 1.25rem; scrollbar-width: thin; }
 .tkj-chip {

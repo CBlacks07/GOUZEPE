@@ -108,24 +108,17 @@
         </router-link>
       </section>
 
-      <!-- Quick links -->
-      <div class="grid grid-cols-3 gap-4 reveal delay-2">
-        <router-link to="/tekken-ladder" class="quick-card quick-card--tekken">
-          <BarChart2Icon class="quick-card-icon-svg" />
-          <span class="quick-card-label">Ladder</span>
-          <span class="quick-card-desc">Classement ELO</span>
+      <!-- Raccourcis -->
+      <nav class="quick-grid reveal delay-2" aria-label="Raccourcis">
+        <router-link v-for="q in quickLinks" :key="q.to" :to="q.to" class="quick-card">
+          <span class="quick-card-ic" aria-hidden="true"><component :is="q.icon" class="w-5 h-5" /></span>
+          <span class="quick-card-text">
+            <span class="quick-card-label">{{ q.label }}</span>
+            <span class="quick-card-desc">{{ q.desc }}</span>
+          </span>
+          <ChevronRightIcon class="quick-card-go" aria-hidden="true" />
         </router-link>
-        <router-link to="/tekken-tournois" class="quick-card quick-card--tekken">
-          <TrophyIcon class="quick-card-icon-svg" />
-          <span class="quick-card-label">Tournois</span>
-          <span class="quick-card-desc">Brackets et scores</span>
-        </router-link>
-        <router-link to="/profil" class="quick-card quick-card--profil">
-          <UserIcon class="quick-card-icon-svg" />
-          <span class="quick-card-label">Mon espace</span>
-          <span class="quick-card-desc">Stats et parametres</span>
-        </router-link>
-      </div>
+      </nav>
 
       </div>
     </div>
@@ -139,7 +132,14 @@ import { useAPI, resolveBaseURL } from '@/composables/useAPI'
 import { loadHomeMedia } from '@/composables/useClubMedia'
 import { useGameStore } from '@/stores/game'
 import { useSiteSettings, DEFAULTS } from '@/stores/siteSettings'
-import { BarChart2Icon, UserIcon, TrophyIcon } from 'lucide-vue-next'
+import { BarChart2Icon, UserIcon, TrophyIcon, CalendarDaysIcon, ChevronRightIcon } from 'lucide-vue-next'
+
+const quickLinks = [
+  { to: '/tekken/journees', label: 'Journées', desc: 'Le championnat du club', icon: CalendarDaysIcon },
+  { to: '/tekken-ladder',   label: 'Ladder',   desc: 'Classement ELO',          icon: BarChart2Icon },
+  { to: '/tekken-tournois', label: 'Tournois', desc: 'Tableaux et résultats',   icon: TrophyIcon },
+  { to: '/profil',          label: 'Mon espace', desc: 'Tes stats et réglages', icon: UserIcon },
+]
 
 const api = useAPI()
 const game = useGameStore()
@@ -214,7 +214,7 @@ onUnmounted(() => {
 
 <style scoped>
 .home-page { min-height: 70vh; }
-.home-content { display: flex; flex-direction: column; gap: 1.5rem; }
+.home-content { display: flex; flex-direction: column; gap: 1.5rem; padding: clamp(14px, 2.2vw, 30px); }
 
 .hero-section {
   position: relative; overflow: hidden; border-radius: 20px;
@@ -334,16 +334,25 @@ onUnmounted(() => {
 .duel-winner { color: var(--accent-l); }
 
 /* Quick cards */
+.quick-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .quick-card {
-  display: flex; flex-direction: column; gap: .5rem;
-  padding: 1.25rem; border-radius: 16px; text-decoration: none;
-  border: 1px solid var(--border); background: var(--card);
-  transition: transform .18s, border-color .18s;
+  display: flex; align-items: center; gap: .85rem;
+  padding: .9rem 1rem; border-radius: 16px;
+  border: 1px solid var(--border-soft); background: var(--panel);
+  text-decoration: none; color: var(--text);
+  transition: border-color .15s, background .15s;
 }
-.quick-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
-.quick-card-icon-svg { width: 1.5rem; height: 1.5rem; color: var(--accent); }
-.quick-card-label { font-family: var(--font-title); font-weight: 700; font-size: 1rem; text-transform: uppercase; letter-spacing: .03em; }
-.quick-card-desc { font-size: .75rem; color: var(--muted); }
+.quick-card:hover { border-color: rgba(var(--accent-rgb), .45); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+.quick-card-ic {
+  width: 2.5rem; height: 2.5rem; flex: none; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent-l); background: rgba(var(--accent-rgb), .14);
+}
+.quick-card-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.quick-card-label { font-weight: 700; }
+.quick-card-desc { font-size: .82rem; color: var(--muted); }
+.quick-card-go { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
+@media (max-width: 639px) { .quick-grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .quick-card-go, .quick-card-desc { display: none; } .quick-card { padding: .7rem .75rem; } }
 
 .live-tournament-banner {
   display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem;

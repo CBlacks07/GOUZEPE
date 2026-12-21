@@ -3,6 +3,9 @@
     <div class="journees-page">
       <div class="journees-content">
 
+      <PageHeader kicker="eFootball" :title="canEdit ? 'Saisie de journée' : 'Journées'"
+                  :sub="canEdit ? 'Choisis la date, compose la grille, saisis les scores puis valide la journée.' : 'Choisis une date pour voir les matchs, les scores et le classement du jour.'" />
+
       <!-- ===== GESTION JOURNÉE ===== -->
       <div class="day-workspace">
 
@@ -23,7 +26,7 @@
             <!-- Recherche rapide -->
             <div class="day-search-wrap">
               <input v-model="matchSearch" type="text" class="input day-search-input"
-                     placeholder="Rechercher joueur…" @keydown.enter="searchMatch" />
+                     placeholder="Chercher un joueur…" @keydown.enter="searchMatch" />
               <select v-model="matchSearchDiv" class="input day-search-div" aria-label="Division">
                 <option value="all">D1+D2</option>
                 <option value="d1">D1</option>
@@ -664,6 +667,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { openDaySheet } from '@/utils/daySheet'
 import { ref, reactive, computed, watch, onMounted, onUnmounted, onActivated } from 'vue'

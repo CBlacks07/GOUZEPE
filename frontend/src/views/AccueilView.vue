@@ -66,8 +66,7 @@
         <div class="news-card">
           <div class="news-card-header">
             <div class="news-card-title-wrap">
-              <span class="news-card-label">À la une</span>
-              <span class="live-badge"><span class="live-badge-dot" />LIVE</span>
+              <span class="news-card-label">Dernière journée</span>
             </div>
             <p v-if="headlineLastPublishedLabel" class="news-card-date">{{ headlineLastPublishedLabel }}</p>
           </div>
@@ -162,29 +161,17 @@
         </template>
       </PronosticsPanel>
 
-      <!-- Quick-link cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 reveal delay-2">
-        <router-link to="/journees" class="quick-card quick-card--journees">
-          <CalendarDaysIcon class="quick-card-icon-svg" />
-          <span class="quick-card-label">Journées</span>
-          <span class="quick-card-desc">Gestion des matchdays</span>
+      <!-- Raccourcis -->
+      <nav class="quick-grid reveal delay-2" aria-label="Raccourcis">
+        <router-link v-for="q in quickLinks" :key="q.to" :to="q.to" class="quick-card">
+          <span class="quick-card-ic" aria-hidden="true"><component :is="q.icon" class="w-5 h-5" /></span>
+          <span class="quick-card-text">
+            <span class="quick-card-label">{{ q.label }}</span>
+            <span class="quick-card-desc">{{ q.desc }}</span>
+          </span>
+          <ChevronRightIcon class="quick-card-go" aria-hidden="true" />
         </router-link>
-        <router-link to="/classement" class="quick-card quick-card--classement">
-          <BarChart2Icon class="quick-card-icon-svg" />
-          <span class="quick-card-label">Classement</span>
-          <span class="quick-card-desc">Saison en cours</span>
-        </router-link>
-        <router-link to="/duel" class="quick-card quick-card--duels">
-          <SwordsIcon class="quick-card-icon-svg" />
-          <span class="quick-card-label">Duels</span>
-          <span class="quick-card-desc">Défier un joueur</span>
-        </router-link>
-        <router-link to="/tournois" class="quick-card quick-card--tournois">
-          <TrophyIcon class="quick-card-icon-svg" />
-          <span class="quick-card-label">Tournois</span>
-          <span class="quick-card-desc">Compétitions membre</span>
-        </router-link>
-      </div>
+      </nav>
 
       </div><!-- /home-content -->
     </div><!-- /home-page -->
@@ -203,7 +190,7 @@ import { usePronostics, sc, averagePtsPerMatch, collectDivisionForm } from '@/co
 import { loadHomeMedia } from '@/composables/useClubMedia'
 import { useSiteSettings } from '@/stores/siteSettings'
 import { onRealtimeEvent } from '@/composables/useRealtimeSocket'
-import { CalendarDaysIcon, BarChart2Icon, SwordsIcon, TrophyIcon } from 'lucide-vue-next'
+import { CalendarDaysIcon, BarChart2Icon, SwordsIcon, TrophyIcon, ChevronRightIcon } from 'lucide-vue-next'
 
 const auth   = useAuthStore()
 const api    = useAPI()
@@ -219,6 +206,12 @@ const playersRoleMap  = ref(new Map()) // id -> 'MEMBRE' | 'INVITE'
 const loadingNews       = ref(false)
 const newsItems         = ref([])
 const loadingNextFixture = ref(false)
+const quickLinks = [
+  { to: '/journees',   label: 'Journées',   desc: 'Matchs et scores du jour',     icon: CalendarDaysIcon },
+  { to: '/classement', label: 'Classement', desc: 'La saison en cours',           icon: BarChart2Icon },
+  { to: '/duel',       label: 'Duels',      desc: 'Lancer un match amical',       icon: SwordsIcon },
+  { to: '/tournois',   label: 'Tournois',   desc: 'Tableaux et résultats',        icon: TrophyIcon },
+]
 const nextFixtureLabel  = ref('Prochaine journée')
 const nextFixtureStatus = ref('')
 const nextFixtureDay    = ref('')
@@ -935,52 +928,25 @@ async function loadNextFixture() {
 }
 
 /* ── Quick-link cards ── */
+.quick-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .quick-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 1.25rem 1rem;
-  border-radius: 16px;
-  border: 1px solid rgba(148, 163, 184, 0.12);
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  text-decoration: none;
-  color: var(--text);
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  display: flex; align-items: center; gap: .85rem;
+  padding: .9rem 1rem; border-radius: 16px;
+  border: 1px solid var(--border-soft); background: var(--panel);
+  text-decoration: none; color: var(--text);
+  transition: border-color .15s, background .15s;
 }
-
-.quick-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.22);
-  border-color: color-mix(in srgb, var(--border) 60%, #60a5fa 40%);
+.quick-card:hover { border-color: rgba(var(--accent-rgb), .45); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+.quick-card-ic {
+  width: 2.5rem; height: 2.5rem; flex: none; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent-l); background: rgba(var(--accent-rgb), .14);
 }
-
-.quick-card-icon {
-  font-size: 1.8rem;
-}
-
-.quick-card-icon-svg {
-  width: 1.8rem;
-  height: 1.8rem;
-  color: var(--accent);
-}
-
-.quick-card-label {
-  font-size: .9rem;
-  font-weight: 700;
-}
-
-.quick-card-desc {
-  font-size: .7rem;
-  color: var(--muted);
-  text-align: center;
-}
-
-.quick-card--journees:hover { border-color: color-mix(in srgb, var(--green) 50%, transparent); }
-.quick-card--classement:hover { border-color: color-mix(in srgb, #f59e0b 50%, transparent); }
-.quick-card--duels:hover { border-color: color-mix(in srgb, #ef4444 50%, transparent); }
-.quick-card--tournois:hover { border-color: color-mix(in srgb, #3b82f6 50%, transparent); }
+.quick-card-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.quick-card-label { font-weight: 700; }
+.quick-card-desc { font-size: .82rem; color: var(--muted); }
+.quick-card-go { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
+@media (max-width: 639px) { .quick-grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .quick-card-go, .quick-card-desc { display: none; } .quick-card { padding: .7rem .75rem; } }
 
 /* ── Hero section ── */
 .hero-section {

@@ -789,6 +789,8 @@ async function ensureSchema(){
     ended_at TIMESTAMPTZ,
     is_closed BOOLEAN NOT NULL DEFAULT false
   )`);
+  // Noms de saison saisis entre guillemets ("2025-2026") : on les retire une fois pour toutes
+  await q(`UPDATE seasons SET name = btrim(name, ' "''«»') WHERE name ~ '^[ "''«]|[ "''»]$' AND btrim(name, ' "''«»') <> ''`);
 
   /* matchday */
   await q(`CREATE TABLE IF NOT EXISTS matchday(
@@ -5724,8 +5726,9 @@ app.get('/season/ids', auth, async (_req,res)=>{
   ok(res, { ids: r.rows.map(x=>x.id) });
 });
 app.post('/seasons', auth, adminOnly, async (req,res)=>{
-  const { name } = req.body||{};
-  if(!name || !name.trim()) return bad(res,400,'nom requis');
+  // Guillemets et espaces autour du nom retirés (ils s'affichaient tels quels partout)
+  const name = String((req.body||{}).name || '').trim().replace(/^["'«\s]+|["'»\s]+$/g, '');
+  if(!name) return bad(res,400,'nom requis');
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -5735,7 +5738,7 @@ app.post('/seasons', auth, adminOnly, async (req,res)=>{
     const closed = await client.query(`UPDATE seasons SET is_closed=true, ended_at=now() WHERE is_closed=false RETURNING id`);
     const r = await client.query(
       `INSERT INTO seasons(name,is_closed) VALUES ($1,false) RETURNING id,name,is_closed,started_at,ended_at`,
-      [name.trim()]
+      [name]
     );
     await client.query('COMMIT');
     ok(res,{ season:r.rows[0], closed_previous: closed.rowCount });

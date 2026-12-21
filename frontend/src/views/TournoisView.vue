@@ -1,8 +1,10 @@
 ﻿<template>
   <AppLayout season-label="Tournois">
     <div class="page-wrap tournois-wrap">
+      <PageHeader kicker="eFootball" title="Tournois"
+                  sub="Choisis un tournoi pour voir le tableau, les scores et le classement final." />
       <div class="grid grid-cols-1 2xl:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">
-        <aside class="reveal space-y-4">
+        <aside v-if="loadingList || tournaments.length" class="reveal space-y-4">
           <section class="card sidebar-card">
             <h2 class="text-xs font-semibold text-gz-muted uppercase tracking-wide mb-3">Tournois</h2>
             <div v-if="loadingList" class="text-gz-muted text-sm py-4 text-center">Chargement...</div>
@@ -82,19 +84,16 @@
           </section>
         </aside>
 
-        <main class="min-w-0 space-y-4">
+        <main class="min-w-0 space-y-4" :class="{ '2xl:col-span-2': !loadingList && !tournaments.length }">
           <section v-if="!selected" class="empty-main reveal delay-1">
             <div class="empty-main-inner">
-              <div class="empty-trophy-wrap">
-                <TrophyIcon class="w-16 h-16" style="color:rgba(34,197,94,.25)" />
-                <div class="empty-trophy-glow" />
-              </div>
-              <h2 class="text-xl font-bold mt-5 mb-2">Tournois GOUZEPE</h2>
+              <span class="empty-ic" aria-hidden="true"><TrophyIcon class="w-6 h-6" /></span>
+              <h2 class="empty-title">{{ tournaments.length ? 'Aucun tournoi sélectionné' : 'Pas encore de tournoi' }}</h2>
               <p class="text-sm text-gz-muted max-w-sm text-center leading-relaxed">
-                Sélectionne un tournoi dans la liste pour afficher le bracket, les scores et le classement final.
+                {{ tournaments.length ? 'Choisis un tournoi dans la liste pour voir le tableau, les scores et le classement final.' : 'Les tournois apparaîtront ici dès leur création.' }}
               </p>
               <!-- Chips de tournois récents -->
-              <div v-if="tournaments.length" class="mt-6 flex flex-wrap gap-2 justify-center">
+              <div v-if="tournaments.length" class="mt-5 flex flex-wrap gap-2 justify-center">
                 <button
                   v-for="t in tournaments.slice(0, 5)"
                   :key="t.id"
@@ -104,12 +103,6 @@
                   <span v-if="t.status === 'live'" class="w-1.5 h-1.5 rounded-full bg-gz-green animate-pulse inline-block mr-1" />
                   {{ t.name }}
                 </button>
-              </div>
-              <div v-else class="mt-6 flex flex-wrap gap-2 justify-center">
-                <span class="format-chip">Élimination simple</span>
-                <span class="format-chip">Double élimination</span>
-                <span class="format-chip">Round Robin</span>
-                <span class="format-chip">Groupes + Finales</span>
               </div>
             </div>
           </section>
@@ -273,7 +266,9 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRoute } from 'vue-router'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BracketSE from '@/components/tournament/BracketSE.vue'
@@ -304,6 +299,7 @@ const rrStandings = ref([])
 const groupStandings = ref([])
 const loadingList = ref(false)
 const loadingBracket = ref(false)
+const route = useRoute()
 const selectedTournamentId = ref(null)
 let realtimeOffTournamentChanged = null
 let joinedTournamentRoom = ''
@@ -367,7 +363,8 @@ onMounted(async () => {
   try {
     const { data } = await api.get('/tournaments')
     tournaments.value = (data.tournaments || []).filter((t) => t.status !== 'draft')
-    const wantedId = Number(selectedTournamentId.value || 0)
+    // ?t=<id> (lien depuis Mon espace) l'emporte sur le dernier tournoi consulté
+    const wantedId = Number(route.query.t || selectedTournamentId.value || 0)
     if (wantedId > 0) {
       const found = tournaments.value.find((t) => Number(t.id) === wantedId)
       if (found) {
@@ -768,36 +765,33 @@ async function printTournamentResults() {
 .th-winner-name { font-weight: 800; color: #fbbf24; }
 
 .empty-main {
-  min-height: 420px;
+  min-height: 260px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--panel) 60%, transparent);
-  border: 1px dashed rgba(148,163,184,.15);
-  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
 }
 
 .empty-main-inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2rem 1rem;
+  text-align: center;
+  gap: .4rem;
+  padding: 2rem 1.25rem;
 }
 
-.empty-trophy-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.empty-ic {
+  width: 3rem; height: 3rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--accent-l);
+  background: rgba(var(--accent-rgb), .14);
+  margin-bottom: .35rem;
 }
 
-.empty-trophy-glow {
-  position: absolute;
-  inset: -20px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(22, 163, 74, 0.10) 0%, transparent 70%);
-  pointer-events: none;
-}
+.empty-title { margin: 0; font-family: var(--font-title); font-weight: 700; font-size: 1.35rem; }
 
 .format-chip {
   font-size: 11px;

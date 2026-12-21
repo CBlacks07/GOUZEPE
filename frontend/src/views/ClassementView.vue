@@ -1,6 +1,8 @@
 ﻿<template>
   <AppLayout :season-label="currentSeasonName">
     <div class="page-wrap classement-wrap">
+      <PageHeader kicker="eFootball" title="Classement"
+                  sub="Moyenne de points sur les journées confirmées. Il faut avoir joué assez de journées pour être classé." />
 
       <!-- Filtres -->
       <div class="flex flex-wrap gap-3 items-end mb-4 reveal controls-bar">
@@ -22,7 +24,7 @@
 
       <!-- Journée selector -->
       <div class="flex flex-wrap gap-2 items-center mb-6 reveal delay-1 controls-day">
-        <span class="text-sm" style="color:var(--muted)">Journée confirmée :</span>
+        <span class="text-sm" style="color:var(--muted)">Revoir une journée :</span>
         <select v-model="selectedDay" class="input w-52">
           <option value="">— choisir —</option>
           <option v-for="d in confirmedDays" :key="d" :value="d">{{ fmtDate(d) }}</option>
@@ -72,7 +74,7 @@
       <!-- Seuil -->
       <div class="flex flex-wrap gap-4 items-center mb-4 reveal delay-1 controls-meta">
         <p class="text-xs" style="color:var(--muted)">
-          Seuil de classement : <strong>{{ threshold }}</strong> participation(s) (25% des Journées)
+          Seuil de classement : <strong>{{ threshold }}</strong> journée(s) jouée(s), soit 25 % des journées de la saison
         </p>
       </div>
 
@@ -80,7 +82,7 @@
       <template v-else>
 
         <!-- Table Classés -->
-        <h3 class="text-base font-bold mb-3">Classés (≥ {{ threshold }} participation(s))</h3>
+        <h3 class="text-base font-bold mb-3">Classés ({{ threshold }} journées ou plus)</h3>
         <div class="table-shell tbl-bleed overflow-x-auto mb-8 reveal delay-2">
           <table class="data-table">
             <thead>
@@ -152,7 +154,7 @@
         </div>
 
         <!-- Table Non Classés -->
-        <h3 class="text-base font-bold mb-3">Non Classés (&lt; {{ threshold }} participation(s))</h3>
+        <h3 class="text-base font-bold mb-3">Non classés (moins de {{ threshold }} journées)</h3>
         <div class="table-shell tbl-bleed overflow-x-auto reveal delay-2">
           <table class="data-table" style="opacity:.8">
             <thead>
@@ -562,6 +564,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { openDaySheet } from '@/utils/daySheet'
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'

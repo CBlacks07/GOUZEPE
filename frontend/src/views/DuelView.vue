@@ -1,12 +1,14 @@
 <template>
   <AppLayout season-label="Duels">
     <div class="page-wrap duel-wrap">
+      <PageHeader kicker="eFootball" title="Duels"
+                  sub="Matchs amicaux entre membres. Ils ne comptent pas pour le championnat." />
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-4 md:gap-6">
 
         <!-- ── Nouveau duel ── -->
         <section class="card reveal">
           <h2 class="font-semibold text-gz-text flex items-center gap-2 mb-4">
-            <SwordsIcon class="w-4 h-4 text-gz-muted" /> Nouveau duel (exhibition)
+            <SwordsIcon class="w-4 h-4 text-gz-muted" /> Nouveau duel
           </h2>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -190,6 +192,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { askConfirm } from '@/composables/useConfirm'
 import { ref, computed, onMounted } from 'vue'
 import AppLayout from '@/components/layout/AppLayout.vue'

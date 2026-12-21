@@ -1,15 +1,11 @@
 <template>
   <AdaptiveLayout season-label="Tekken · Classement">
     <div class="page-wrap tkc">
-      <div class="tkc-top">
-        <div>
-          <h1 class="tkc-h1">Classement Tekken</h1>
-          <p class="tkc-lead">
-            Championnat de la saison : somme des points gagnés sur les journées terminées.
-            <span v-if="!loading">{{ journeesCount }} journée(s) disputée(s).</span>
-          </p>
-        </div>
-        <div class="flex items-end gap-2 flex-wrap">
+      <PageHeader kicker="Tekken" title="Classement">
+        <template #sub>
+          Points cumulés sur les journées terminées de la saison.
+          <span v-if="!loading">{{ journeesCount }} journée(s) disputée(s).</span>
+        </template>
           <div>
             <label class="label" for="tkc-season">Saison</label>
             <select id="tkc-season" v-model="seasonId" class="input w-52" @change="load">
@@ -18,8 +14,7 @@
           </div>
           <RouterLink to="/tekken/journees" class="btn text-sm"><CalendarDaysIcon class="w-4 h-4" /> Journées</RouterLink>
           <RouterLink :to="ladderLink" class="btn text-sm"><ListOrderedIcon class="w-4 h-4" /> Ladder ELO</RouterLink>
-        </div>
-      </div>
+      </PageHeader>
 
       <div v-if="loading" class="tkc-empty"><Loader2Icon class="w-5 h-5 animate-spin inline" /> Chargement…</div>
       <div v-else-if="!rows.length" class="tkc-empty">
@@ -77,6 +72,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
 import AdaptiveLayout from '@/components/layout/AdaptiveLayout.vue'
@@ -124,10 +120,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.tkc-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
-.tkc-h1 { font-family: var(--font-title); font-weight: 700; font-size: clamp(1.7rem, 4vw, 2.4rem); text-transform: uppercase; letter-spacing: .03em; line-height: 1.05; }
-.tkc-lead { color: var(--muted); margin-top: .35rem; max-width: 44rem; }
-.tkc-empty { color: var(--muted); padding: 2.5rem 0; text-align: center; }
+.tkc-empty { color: var(--muted); padding: 2.5rem 1.25rem; text-align: center; background: var(--panel); border: 1px solid var(--border-soft); border-radius: 16px; }
 
 .tkc-podium { display: grid; gap: .8rem; grid-template-columns: 1fr; margin-bottom: 1.25rem; }
 @media (min-width: 720px) { .tkc-podium { grid-template-columns: repeat(3, 1fr); } }

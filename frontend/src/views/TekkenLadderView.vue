@@ -1,10 +1,8 @@
 <template>
   <AppLayout season-label="Tekken">
     <div class="page-wrap tk-page">
-      <div class="section-head">
-        <h1>Tekken Ladder</h1>
-        <p>Classement ELO des duels classés entre membres.</p>
-      </div>
+      <PageHeader kicker="Tekken" title="Ladder ELO"
+                  sub="Chaque duel classé entre membres fait monter ou descendre ta cote." />
 
       <!-- Onglets -->
       <div class="tabs">
@@ -12,7 +10,7 @@
           <ListOrderedIcon class="w-4 h-4" /> Classement
         </button>
         <button :class="['tab', { on: tab === 'history' }]" @click="tab='history'">
-          <SwordsIcon class="w-4 h-4" /> Duels recents
+          <SwordsIcon class="w-4 h-4" /> Duels récents
         </button>
       </div>
 
@@ -105,6 +103,7 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue'
 import { ref, onMounted } from 'vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { useAPI, mediaUrl } from '@/composables/useAPI'
@@ -153,10 +152,6 @@ onMounted(async () => {
 
 <style scoped>
 .tk-page { max-width: none; }
-.section-head { margin-bottom: 1rem; }
-.section-head h1 { font-family: var(--font-title); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 .3rem; }
-.section-head h1::after { content: ''; display: block; width: 3rem; height: 3px; margin-top: .5rem; border-radius: 3px; background: var(--accent); }
-.section-head p { color: var(--muted); margin: 0; }
 
 .tabs { display: inline-flex; gap: .35rem; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); margin-bottom: 1.2rem; }
 .tab { display: flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border: none; background: transparent; color: var(--muted); font-family: var(--font-title); font-weight: 700; letter-spacing: .03em; text-transform: uppercase; font-size: .8rem; border-radius: 999px; cursor: pointer; transition: all .18s; }
