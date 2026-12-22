@@ -9,7 +9,7 @@
           </option>
         </select>
         <button @click="printSeasonA4" class="btn" title="Imprimer le classement de la saison au format A4">
-          <PrinterIcon class="w-4 h-4" /> Imprimer
+          <PrinterIcon class="w-4 h-4" /> <span class="cl-hide-m">Imprimer</span>
         </button>
         <button @click="load" class="btn" :disabled="loading" title="Actualiser" aria-label="Actualiser">
           <RefreshCwIcon class="w-4 h-4" :class="{ 'animate-spin': loading }" />
@@ -22,7 +22,7 @@
           <BarChart2Icon class="w-4 h-4" /> Général
         </button>
         <button role="tab" :aria-selected="String(clTab === 'compare')" @click="selectClTab('compare')">
-          <ArrowLeftRightIcon class="w-4 h-4" /> Comparateur
+          <ArrowLeftRightIcon class="w-4 h-4" /> <span class="cl-hide-m">Comparateur</span><span class="cl-show-m">Comparer</span>
         </button>
         <button role="tab" :aria-selected="String(clTab === 'tournois')" @click="selectClTab('tournois')">
           <TrophyIcon class="w-4 h-4" /> Tournois
@@ -41,7 +41,7 @@
           <SearchIcon class="cl-search-ic" aria-hidden="true" />
           <input v-model="search" type="search" class="input" placeholder="Chercher un joueur…" aria-label="Chercher un joueur" />
         </div>
-        <label class="cl-toggle"><input type="checkbox" v-model="showWin" /> Taux de victoire</label>
+        <label class="cl-toggle"><input type="checkbox" v-model="showWin" /> <span class="cl-hide-m">Taux de victoire</span><span class="cl-show-m">% victoires</span></label>
         <label class="cl-toggle"><input type="checkbox" v-model="showForm" /> Forme</label>
         <div class="cl-day">
           <select v-model="selectedDay" class="input" aria-label="Revoir une journée">
@@ -1631,12 +1631,26 @@ function openPlayerTitles(row) {
 .cl-sec-note { font-size: .85rem; color: var(--muted); }
 .cl-name { font-weight: 600; font-size: .9rem; text-decoration: none; }
 .cl-name:hover { color: var(--accent-l) !important; text-decoration: underline; text-underline-offset: 3px; }
+.cl-show-m { display: none; }
 @media (max-width: 640px) {
+  .cl-hide-m { display: none; }
+  .cl-show-m { display: inline; }
   .cl-season { flex: 1; min-width: 0; }
-  .cl-seg { width: 100%; }
-  .cl-search { max-width: none; flex-basis: 100%; }
-  .cl-day { margin-left: 0; width: 100%; }
+  .cl-seg { width: 100%; display: flex; }
+  .cl-seg > button { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: .35rem; font-size: .8rem; gap: .3rem; }
+  .cl-seg > button svg { display: none; }
+  .cl-toolbar { gap: .45rem; padding: .55rem; border-radius: 12px; margin-bottom: 1rem; }
+  .cl-search { max-width: none; flex: 1 1 100%; }
+  .cl-search .input, .cl-day .input, .cl-day .btn, .cl-day .btn-primary { min-height: 2.25rem; }
+  .cl-toggle {
+    font-size: .75rem; padding: .3rem .65rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--input);
+  }
+  .cl-toggle:has(input:checked) { color: var(--accent-l); border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .cl-toggle input { width: .85rem; height: .85rem; }
+  .cl-day { margin-left: 0; width: 100%; flex-wrap: nowrap; gap: .35rem; }
   .cl-day .input { flex: 1; min-width: 0; }
+  .cl-day .btn, .cl-day .btn-primary { padding-inline: .6rem; flex: none; }
 }
 
 /* Meilleures séries */
