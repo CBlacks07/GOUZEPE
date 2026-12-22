@@ -36,9 +36,9 @@
             </h2>
             <p class="hero-sub reveal delay-1">Saisons intenses, matchs aller/retour, barrages, duels et classements en temps réel.</p>
             <div class="flex flex-wrap gap-2 reveal delay-2">
-              <router-link to="/duel" class="btn-primary">Lancer un duel</router-link>
-              <router-link to="/classement" class="btn">Voir le classement</router-link>
-              <router-link to="/profil" class="btn-ghost">Mon espace</router-link>
+              <router-link v-if="latestDay" :to="{ path: '/journees', query: { day: latestDay } }" class="btn-primary">Voir la dernière journée</router-link>
+              <router-link to="/classement" class="btn">Classement</router-link>
+              <router-link to="/duel" class="btn-ghost">Lancer un duel</router-link>
             </div>
           </div>
 
@@ -59,119 +59,69 @@
         </div>
       </section>
 
-      <!-- News + Next fixture -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6 reveal delay-1">
-
-        <!-- À la une — card redesignée -->
-        <div class="news-card">
-          <div class="news-card-header">
-            <div class="news-card-title-wrap">
-              <span class="news-card-label">Dernière journée</span>
-            </div>
-            <p v-if="headlineLastPublishedLabel" class="news-card-date">{{ headlineLastPublishedLabel }}</p>
-          </div>
-
-          <div v-if="loadingNews" class="news-loading"><div class="news-spinner" /></div>
-          <div v-else class="news-body">
-            <div v-if="!newsItems.length" class="news-empty">Aucune journée publiée.</div>
-            <div v-else class="news-champions">
-              <div v-for="(item, idx) in newsItems" :key="item.title" class="champion-row">
-                <span class="champion-crown">{{ idx === 0 ? '★' : '●' }}</span>
-                <div class="champion-info">
-                  <span class="champion-div">{{ item.title }}</span>
-                  <span class="champion-name">{{ item.meta }}</span>
-                </div>
-              </div>
-            </div>
-
-            <Transition name="insight-fade" mode="out-in">
-              <div v-if="currentHeadlineFlash" :key="'headline-' + headlineFlashIndex" class="insight-pill">
-                <span class="insight-pill-tag">{{ currentHeadlineFlash.tag }}</span>
-                <p class="insight-pill-text">{{ currentHeadlineFlash.text }}</p>
-              </div>
-            </Transition>
-          </div>
+      <!-- À la une : la dernière journée, en grand -->
+      <section class="gz-section une-sec reveal delay-1" aria-labelledby="une-title">
+        <div class="gz-section-head">
+          <h2 id="une-title" class="gz-section-title">
+            Dernière journée<span v-if="headlineLastPublishedLabel" class="une-date">{{ headlineLastPublishedLabel }}</span>
+          </h2>
+          <RouterLink v-if="latestDay" :to="{ path: '/journees', query: { day: latestDay } }" class="gz-section-link">Voir les résultats</RouterLink>
         </div>
-
-        <div class="card card-next">
-          <div class="mini-head">
-            <h3 class="font-semibold">Prochaine journée</h3>
-            <span class="next-pill">{{ nextFixtureStatus }}</span>
-          </div>
-
-          <div v-if="loadingNextFixture" class="text-sm" style="color:var(--muted)">Chargement…</div>
-          <div v-else class="space-y-3">
-            <div class="flex justify-between items-center">
-              <div>
-                <p class="font-medium">{{ nextFixtureLabel }}</p>
-                <p v-if="nextFixtureMeta" class="text-sm" style="color:var(--muted)">{{ nextFixtureMeta }}</p>
+        <div class="une">
+          <p v-if="loadingNews" class="une-muted">Chargement…</p>
+          <template v-else>
+            <div class="une-champs">
+              <div v-for="(item, i) in newsItems" :key="item.title" :class="['une-champ', `d${i + 1}`]">
+                <span class="une-champ-label">{{ item.title }}</span>
+                <strong class="une-champ-name">{{ item.meta }}</strong>
               </div>
-              <button v-if="nextFixtureDay" @click="goToDay(nextFixtureDay)" class="btn text-sm" title="Ouvrir cette journée">Voir</button>
             </div>
-          </div>
+            <ul v-if="realFlashes.length" class="une-facts">
+              <li v-for="f in realFlashes" :key="f.tag">
+                <span class="une-fact-tag">{{ f.tag }}</span>
+                <span class="une-fact-text">{{ f.text }}</span>
+              </li>
+            </ul>
+          </template>
         </div>
+      </section>
+
+      <!-- Prochaine journée et haut du classement -->
+      <div class="une-duo reveal delay-2">
+        <section class="gz-section" aria-labelledby="next-title">
+          <div class="gz-section-head"><h2 id="next-title" class="gz-section-title">Prochaine journée</h2></div>
+          <div class="une-box une-next">
+            <p v-if="loadingNextFixture" class="une-muted">Chargement…</p>
+            <template v-else>
+              <strong class="une-next-date">{{ nextFixtureLabel }}</strong>
+              <span v-if="nextFixtureStatus" class="gz-chip une-next-status">{{ nextFixtureStatus }}</span>
+              <span v-if="nextFixtureMeta" class="une-muted">{{ nextFixtureMeta }}</span>
+              <button v-if="nextFixtureDay" type="button" class="btn une-next-btn" @click="goToDay(nextFixtureDay)">Voir la journée</button>
+            </template>
+          </div>
+        </section>
+
+        <section class="gz-section" aria-labelledby="top-title">
+          <div class="gz-section-head">
+            <h2 id="top-title" class="gz-section-title">Top 5 du classement</h2>
+            <RouterLink to="/classement" class="gz-section-link">Classement complet</RouterLink>
+          </div>
+          <ol v-if="top5.length" class="une-box une-top">
+            <li v-for="(row, i) in top5" :key="row.id">
+              <span :class="['une-rank', `r${i + 1}`]">{{ i + 1 }}</span>
+              <span class="une-player">
+                <strong>{{ row.name || row.id }}</strong>
+                <small v-if="row.name && row.name !== row.id">{{ row.id }}</small>
+              </span>
+              <span class="une-avg">{{ Number(row.moyenne || 0).toFixed(2) }}<small> pts/J</small></span>
+            </li>
+          </ol>
+          <p v-else class="une-box une-muted">Le classement apparaîtra après les premières journées.</p>
+        </section>
       </div>
 
-      <!-- Annonces du club -->
-      <div class="mb-6 reveal delay-1">
-        <NewsAnnouncements />
-      </div>
-
-      <!-- Pronostics (panneau partagé avec la page Journées) -->
-      <PronosticsPanel v-if="hasPronostics" class="reveal delay-1"
-        :title-race="titleRace" :title-confidence="titleConfidence"
-        :form-player="formPlayer" :match-predictions="matchPredictions">
-        <template #left-extra>
-        <!-- Invités en vue (sous la course au titre) -->
-        <div v-if="hasGuests" class="guests-inline">
-          <div class="pronos-block-head">
-            <span class="pronos-block-title">Invités en vue</span>
-            <span class="pronos-count">{{ featuredGuests.length }} classé(s) · ≥5 sorties</span>
-          </div>
-
-          <RouterLink v-if="topGuest" :to="`/invite/${topGuest.id}`" class="guest-hero guest-hero--link" :title="`Voir le profil de ${topGuest.id}`">
-            <div class="guest-hero-id">
-              <span class="guest-avatar">{{ guestInitials(topGuest) }}</span>
-              <div class="min-w-0">
-                <div class="guest-hero-name">{{ topGuest.id }}</div>
-                <div class="guest-hero-sub">
-                  {{ topGuest.apps }} sortie(s) · journées + tournois
-                  <template v-if="topGuest.lastRank"> · dernière journée {{ rankLabel(topGuest.lastRank) }} en {{ topGuest.lastDivision || 'D?' }}</template>
-                </div>
-              </div>
-              <span class="guest-badge">Top invité</span>
-            </div>
-            <div v-if="topGuestStats" class="guest-hero-stats">
-              <div class="ghs"><span class="ghs-v">{{ topGuestStats.pts }}</span><span class="ghs-l">pts/J</span></div>
-              <div class="ghs"><span class="ghs-v">{{ topGuestStats.bp }}</span><span class="ghs-l">BP/J</span></div>
-              <div class="ghs"><span class="ghs-v">{{ topGuestStats.bc }}</span><span class="ghs-l">BC/J</span></div>
-              <div class="ghs"><span class="ghs-v" :class="topGuestStats.diffPos ? 'pos' : 'neg'">{{ topGuestStats.diff }}</span><span class="ghs-l">Diff/J</span></div>
-            </div>
-          </RouterLink>
-
-          <div v-if="featuredGuests.length > 1" class="guest-list">
-            <RouterLink v-for="(g, i) in featuredGuests.slice(1, 5)" :key="g.id" :to="`/invite/${g.id}`" class="guest-row guest-row--link">
-              <span class="guest-rank">{{ i + 2 }}</span>
-              <span class="guest-name">{{ g.id }}</span>
-              <span class="guest-meta">{{ g.apps }} sorties · {{ diffPerJLabel(g) }} diff</span>
-              <span class="guest-avg">{{ g.avg.toFixed(1) }}<small> pts/J</small></span>
-            </RouterLink>
-          </div>
-        </div>
-        </template>
-      </PronosticsPanel>
-
-      <!-- Raccourcis -->
-      <nav class="quick-grid reveal delay-2" aria-label="Raccourcis">
-        <router-link v-for="q in quickLinks" :key="q.to" :to="q.to" class="quick-card">
-          <span class="quick-card-ic" aria-hidden="true"><component :is="q.icon" class="w-5 h-5" /></span>
-          <span class="quick-card-text">
-            <span class="quick-card-label">{{ q.label }}</span>
-            <span class="quick-card-desc">{{ q.desc }}</span>
-          </span>
-          <ChevronRightIcon class="quick-card-go" aria-hidden="true" />
-        </router-link>
-      </nav>
+      <!-- Annonces du club (masquées s'il n'y en a pas) -->
+      <NewsAnnouncements class="reveal delay-2" />
 
       </div><!-- /home-content -->
     </div><!-- /home-page -->
@@ -185,12 +135,10 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import NewsAnnouncements from '@/components/NewsAnnouncements.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAPI } from '@/composables/useAPI'
-import PronosticsPanel from '@/components/PronosticsPanel.vue'
-import { usePronostics, sc, averagePtsPerMatch, collectDivisionForm } from '@/composables/usePronostics'
+import { sc } from '@/composables/usePronostics'
 import { loadHomeMedia } from '@/composables/useClubMedia'
 import { useSiteSettings } from '@/stores/siteSettings'
 import { onRealtimeEvent } from '@/composables/useRealtimeSocket'
-import { CalendarDaysIcon, BarChart2Icon, SwordsIcon, TrophyIcon, ChevronRightIcon } from 'lucide-vue-next'
 
 const auth   = useAuthStore()
 const api    = useAPI()
@@ -206,12 +154,6 @@ const playersRoleMap  = ref(new Map()) // id -> 'MEMBRE' | 'INVITE'
 const loadingNews       = ref(false)
 const newsItems         = ref([])
 const loadingNextFixture = ref(false)
-const quickLinks = [
-  { to: '/journees',   label: 'Journées',   desc: 'Matchs et scores du jour',     icon: CalendarDaysIcon },
-  { to: '/classement', label: 'Classement', desc: 'La saison en cours',           icon: BarChart2Icon },
-  { to: '/duel',       label: 'Duels',      desc: 'Lancer un match amical',       icon: SwordsIcon },
-  { to: '/tournois',   label: 'Tournois',   desc: 'Tableaux et résultats',        icon: TrophyIcon },
-]
 const nextFixtureLabel  = ref('Prochaine journée')
 const nextFixtureStatus = ref('')
 const nextFixtureDay    = ref('')
@@ -220,8 +162,6 @@ const nextFixtureTournaments = ref([])
 const recentConfirmedDays = ref([])
 const headlineFlashes   = ref([])
 const headlineFlashIndex = ref(0)
-const featuredInvite    = ref([])   // tableau trié avg desc
-const guestStatsLoaded  = ref(false)
 
 // Pronostics
 const seasonStandings   = ref([])   // classement saison complet (moyenne par joueur)
@@ -266,32 +206,27 @@ const heroSlideIndex = ref(0)
 let heroSlideTimer = null
 let cardsInsightsTimer = null
 
-const currentHeadlineFlash = computed(() => headlineFlashes.value[headlineFlashIndex.value] || null)
+// Temps forts réels de la dernière journée (sans les messages d'attente)
+const realFlashes = computed(() => headlineFlashes.value.filter((f) => f.tag !== 'À la une'))
+const latestDay = computed(() => recentConfirmedDays.value[0]?.date || '')
+// Haut du classement : membres ayant joué assez de journées (même seuil que la page Classement)
+const top5 = computed(() => {
+  const min = knownDaysCount.value ? Math.ceil(knownDaysCount.value * 0.25) : 0
+  return seasonStandings.value
+    .filter((row) => inferRoleForPlayer(row.id) !== 'INVITE' && Number(row.participations || 0) >= min)
+    .sort((a, b) => Number(b.moyenne || 0) - Number(a.moyenne || 0) || Number(b.total || 0) - Number(a.total || 0))
+    .slice(0, 5)
+})
 const headlineLastPublishedLabel = computed(() => {
   const d = recentConfirmedDays.value[0]?.date
   return d ? fmtDate(d) : ''
 })
 
 /* ====== Pronostics : course au titre + prédictions journée + forme ====== */
-const nameById = computed(() => {
-  const m = new Map()
-  for (const p of allPlayers.value) if (p?.player_id) m.set(String(p.player_id), p.name || p.player_id)
-  for (const r of seasonStandings.value) if (r?.id && !m.has(String(r.id))) m.set(String(r.id), r.name || r.id)
-  return m
-})
 // On affiche l'identifiant du joueur (player_id), pas le nom.
 function labelOf(token) {
   return String(token || '')
 }
-const { titleRace, titleConfidence, matchPredictions, formPlayer } = usePronostics({
-  payload: nextPayloadRef,
-  seasonStandings,
-  recentDays: recentConfirmedDays,
-  knownDaysCount,
-  isGuest: (id) => inferRoleForPlayer(id) === 'INVITE',
-})
-
-const hasPronostics = computed(() => titleRace.value.length > 0 || matchPredictions.value.length > 0)
 
 async function loadStandings() {
   try {
@@ -300,46 +235,6 @@ async function loadStandings() {
   } catch (_) {
     seasonStandings.value = []
   }
-}
-
-/* ====== Invités en vue ====== */
-const featuredGuests = computed(() =>
-  (featuredInvite.value || [])
-    .filter(g => Number(g.apps || 0) > 0)
-    .slice()
-    .sort((a, b) => Number(b.avg || 0) - Number(a.avg || 0) || Number(b.pts || 0) - Number(a.pts || 0))
-)
-const topGuest = computed(() => featuredGuests.value[0] || null)
-const hasGuests = computed(() => featuredGuests.value.length > 0)
-
-// Stats du top invité, exprimées en moyenne par journée (équitable entre invités)
-const topGuestStats = computed(() => {
-  const g = topGuest.value
-  if (!g || !g.apps) return null
-  const bpj = g.bp / g.apps
-  const bcj = g.bc / g.apps
-  const diffj = g.diff / g.apps
-  return {
-    pts: g.avg.toFixed(1),
-    bp: bpj.toFixed(1),
-    bc: bcj.toFixed(1),
-    diff: (diffj > 0 ? '+' : '') + diffj.toFixed(1),
-    diffPos: diffj >= 0,
-  }
-})
-
-function perJ(value, apps) {
-  const a = Number(apps || 0)
-  return a > 0 ? Number(value || 0) / a : 0
-}
-function diffPerJLabel(g) {
-  const v = perJ(g.diff, g.apps)
-  return (v > 0 ? '+' : '') + v.toFixed(1)
-}
-
-function guestInitials(g) {
-  const s = String(g?.id || g?.name || '').replace(/[^A-Za-z0-9]/g, '')
-  return (s.slice(0, 2) || '?').toUpperCase()
 }
 
 /* ====== Helpers ====== */
@@ -388,11 +283,6 @@ function tournamentStatusLabel(status) {
     completed: 'Terminé',
     archived: 'Archivé'
   }[status] || String(status || '').trim() || '—'
-}
-
-function rankLabel(rank) {
-  if (!rank) return '—'
-  return rank === 1 ? '1er' : `${rank}e`
 }
 
 function extractInviteIdsFromPayload(payload) {
@@ -448,7 +338,6 @@ onMounted(async () => {
   bindRealtimeListeners()
   await loadHeadline()
   await loadNextFixture()
-  restartCardInsightsTicker()
   runTypingLoop()
 
   // Médias de l'accueil : URLs du CMS (Cloudinary) sinon découverte auto des assets.
@@ -488,19 +377,6 @@ async function loadPlayers() {
   } catch (_) {}
 }
 
-function restartCardInsightsTicker() {
-  if (cardsInsightsTimer) clearInterval(cardsInsightsTimer)
-  cardsInsightsTimer = setInterval(() => {
-    if (headlineFlashes.value.length > 1) {
-      let nextIdx = Math.floor(Math.random() * headlineFlashes.value.length)
-      if (nextIdx === headlineFlashIndex.value) {
-        nextIdx = (nextIdx + 1) % headlineFlashes.value.length
-      }
-      headlineFlashIndex.value = nextIdx
-    }
-  }, 3600)
-}
-
 async function fetchRecentConfirmedDays(days, limit = Number.POSITIVE_INFINITY) {
   const out = []
   const max = Number.isFinite(limit) ? Math.max(0, limit) : Number.POSITIVE_INFINITY
@@ -511,30 +387,6 @@ async function fetchRecentConfirmedDays(days, limit = Number.POSITIVE_INFINITY) 
     } catch (_) {}
   }
   return out
-}
-
-async function loadGuestStats() {
-  try {
-    const { data } = await api.get('/season/guest-stats')
-    featuredInvite.value = (data.guests || []).map(g => ({
-      id:         g.player_id,
-      name:       g.name || '',
-      pts:        +g.pts,
-      V:          +g.wins,
-      n:          +g.draws,
-      d:          +g.losses,
-      bp:         +g.bp,
-      bc:         +g.bc,
-      apps:       +g.journees,
-      avg:        +g.avg_pts,
-      diff:       +g.bp - +g.bc,
-      lastDate:   g.last_date ? String(g.last_date).slice(0, 10) : '',
-      lastDivision: g.last_div || '',
-      lastRank:   g.last_rank,
-      lastTotal:  g.last_total,
-    }))
-    guestStatsLoaded.value = true
-  } catch (_) {}
 }
 
 // Temps forts de la dernière journée publiée (récap "À la une").
@@ -635,7 +487,6 @@ async function loadHeadline() {
       { title: 'Champion D2', meta: championD2Label }
     ]
 
-    await loadGuestStats()
     headlineFlashes.value = buildHeadlineFlashes(recentConfirmedDays.value)
     headlineFlashIndex.value = 0
   } catch (_) {
@@ -643,7 +494,6 @@ async function loadHeadline() {
     headlineFlashes.value = [{ tag: 'À la une', text: 'Impossible de calculer les highlights pour le moment.' }]
   } finally {
     loadingNews.value = false
-    restartCardInsightsTicker()
   }
 }
 
@@ -747,7 +597,6 @@ async function loadNextFixture() {
   } catch (_) {
   } finally {
     loadingNextFixture.value = false
-    restartCardInsightsTicker()
   }
 }
 </script>
@@ -778,175 +627,6 @@ async function loadNextFixture() {
   box-shadow: 0 16px 34px rgba(2, 6, 23, 0.24);
   border-color: color-mix(in srgb, var(--border) 70%, #60a5fa 30%);
 }
-
-/* ── News card redesign ── */
-.news-card {
-  background: color-mix(in srgb, var(--card) 90%, transparent);
-  border: 1px solid rgba(148,163,184,.15);
-  border-radius: 18px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.news-card-header {
-  padding: 1rem 1.25rem 0.75rem;
-  border-bottom: 1px solid rgba(148,163,184,.1);
-  background: rgba(148,163,184,.03);
-}
-.news-card-title-wrap { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
-.news-card-label { font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
-.news-card-date { font-size: .72rem; color: var(--muted); }
-.live-badge {
-  display: inline-flex; align-items: center; gap: .3rem;
-  font-size: .62rem; font-weight: 800; letter-spacing: .1em;
-  color: #22c55e; background: rgba(34,197,94,.1); padding: 2px 7px; border-radius: 99px;
-}
-.live-badge-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; animation: pulse 1.5s infinite; }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-
-.news-loading { display: flex; align-items: center; justify-content: center; padding: 2rem; }
-.news-spinner { width: 20px; height: 20px; border: 2px solid rgba(34,197,94,.2); border-top-color: #22c55e; border-radius: 50%; animation: spin .6s linear infinite; }
-@keyframes spin { to{transform:rotate(360deg)} }
-.news-body { padding: 1rem 1.25rem; display: flex; flex-direction: column; gap: .75rem; flex: 1; }
-.news-empty { font-size: .85rem; color: var(--muted); }
-
-.news-champions { display: flex; flex-direction: column; gap: .5rem; }
-.champion-row { display: flex; align-items: center; gap: .65rem; }
-.champion-crown { font-size: 1.1rem; }
-.champion-info { display: flex; flex-direction: column; gap: 1px; }
-.champion-div { font-size: .65rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.champion-name { font-size: .92rem; font-weight: 700; }
-
-.insight-pill {
-  margin-top: .25rem;
-  background: rgba(148,163,184,.06);
-  border: 1px solid rgba(148,163,184,.12);
-  border-radius: 10px; padding: .6rem .85rem;
-  display: flex; align-items: flex-start; gap: .5rem;
-}
-.insight-pill-tag {
-  font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
-  color: #22c55e; white-space: nowrap; padding-top: 1px;
-}
-.insight-pill-text { font-size: .8rem; color: var(--muted); line-height: 1.5; }
-
-.mini-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.next-pill {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  color: var(--muted);
-  background: rgba(148, 163, 184, 0.08);
-}
-
-.card-next {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-next::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0), rgba(59, 130, 246, 0.45), rgba(59, 130, 246, 0));
-}
-
-.insight-box {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(59, 130, 246, 0.22);
-  background: linear-gradient(140deg, rgba(59, 130, 246, 0.1), rgba(2, 132, 199, 0.06));
-  min-height: 68px;
-}
-
-.insight-box--alt {
-  border-color: rgba(34, 197, 94, 0.25);
-  background: linear-gradient(140deg, rgba(34, 197, 94, 0.1), rgba(14, 116, 144, 0.05));
-}
-
-.insight-tag {
-  display: inline-flex;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #93c5fd;
-  margin-bottom: 4px;
-}
-
-.insight-tag--alt {
-  color: #86efac;
-}
-
-.insight-text {
-  margin: 0;
-  line-height: 1.35;
-  font-size: 13px;
-}
-
-.insight-dots {
-  display: flex;
-  gap: 6px;
-}
-
-.insight-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.3);
-}
-
-.insight-dot.active {
-  background: var(--green);
-}
-
-.insight-fade-enter-active,
-.insight-fade-leave-active {
-  transition: opacity 220ms ease, transform 220ms ease;
-}
-
-.insight-fade-enter-from {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-.insight-fade-leave-to {
-  opacity: 0;
-  transform: translateY(-8px);
-}
-
-/* ── Quick-link cards ── */
-.quick-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.quick-card {
-  display: flex; align-items: center; gap: .85rem;
-  padding: .9rem 1rem; border-radius: 16px;
-  border: 1px solid var(--border-soft); background: var(--panel);
-  text-decoration: none; color: var(--text);
-  transition: border-color .15s, background .15s;
-}
-.quick-card:hover { border-color: rgba(var(--accent-rgb), .45); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
-.quick-card-ic {
-  width: 2.5rem; height: 2.5rem; flex: none; border-radius: 12px;
-  display: inline-flex; align-items: center; justify-content: center;
-  color: var(--accent-l); background: rgba(var(--accent-rgb), .14);
-}
-.quick-card-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.quick-card-label { font-weight: 700; }
-.quick-card-desc { font-size: .82rem; color: var(--muted); }
-.quick-card-go { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
-@media (max-width: 639px) { .quick-grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .quick-card-go, .quick-card-desc { display: none; } .quick-card { padding: .7rem .75rem; } }
 
 /* ── Hero section ── */
 .hero-section {
@@ -1330,100 +1010,66 @@ async function loadNextFixture() {
   }
 
   .home-content :deep(.card),
-  .insight-fade-enter-active,
-  .insight-fade-leave-active,
   .hero-cursor {
     transition: none !important;
     animation: none !important;
   }
 }
 
-/* ====== Invités en vue (le panneau Pronostics a ses styles dans PronosticsPanel.vue) ====== */
-.guests-card { margin-bottom: 16px; overflow: hidden; min-width: 0; max-width: 100%; }
-.guests-inline, .guest-hero, .guest-hero-id, .guest-hero-stats, .guest-row { min-width: 0; max-width: 100%; }
-.pronos-block-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .6rem; }
-.pronos-block-title { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.pronos-count { font-size: .68rem; font-weight: 700; color: var(--muted); background: color-mix(in srgb, var(--panel) 70%, transparent); border: 1px solid var(--border); border-radius: 999px; padding: .05rem .45rem; }
+/* ====== Une : dernière journée, prochaine journée, top 5 ====== */
+/* Bandeau allégé : photos plus petites, logo réduit, moins de marge */
+.hero-section { padding: clamp(16px, 2.4vw, 28px); }
+.hero-photo-frame { flex-basis: clamp(64px, 6.5vw, 92px); height: clamp(64px, 6.5vw, 92px); }
+.hero-photos-track-wrap { padding: 6px 0; margin-bottom: .5rem; }
+.hero-visual { flex-basis: clamp(120px, 13vw, 170px); height: clamp(120px, 13vw, 170px); }
+.hero-dots { display: none; }
+.une-sec, .une-duo { margin-top: 2rem; }
+.une-date { margin-left: .6rem; font-family: var(--font-body); font-size: .95rem; font-weight: 500; color: var(--muted); text-transform: none; }
+.une-date::first-letter { text-transform: uppercase; }
+.une {
+  display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start;
+  padding: 1.5rem; border-radius: 18px; background: var(--panel); border: 1px solid var(--border-soft);
+}
+.une-champs { display: grid; gap: 1rem; }
+.une-champ { padding-left: 1rem; border-left: 3px solid var(--border); }
+.une-champ.d1 { border-left-color: #22c55e; }
+.une-champ.d2 { border-left-color: #5f8dff; }
+.une-champ-label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.une-champ-name { display: block; font-family: var(--font-title); font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.1; overflow-wrap: anywhere; }
+.une-facts { list-style: none; margin: 0; padding: 0; display: grid; gap: .85rem; }
+.une-facts li { display: grid; gap: .15rem; padding-bottom: .85rem; border-bottom: 1px solid var(--border-soft); }
+.une-facts li:last-child { border-bottom: 0; padding-bottom: 0; }
+.une-fact-tag { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-l); }
+.une-fact-text { font-size: .95rem; }
+.une-muted { margin: 0; color: var(--muted); font-size: .9rem; }
 
-/* ====== Invités en vue ====== */
-.guests-card { margin-bottom: 16px; }
-.guests-inline { margin-top: 1.1rem; padding-top: .9rem; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
-.guests-inline .pronos-block-head { margin-bottom: .6rem; }
-.guests-inline .guest-hero-stats { gap: .85rem; }
-.guest-hero {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
-  padding: .85rem 1rem; border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-}
-.guest-hero-id { display: flex; align-items: center; gap: .7rem; min-width: 0; flex: 1; }
-.guest-avatar {
-  flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-family: var(--font-title); font-weight: 800; font-size: .85rem; color: #fff;
-  background: linear-gradient(135deg, var(--accent), var(--accent-l, var(--accent)));
-}
-.guest-hero-name { font-weight: 800; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.guest-hero-sub { font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.guest-badge {
-  flex: none; font-size: .58rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--accent-l, var(--accent)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 999px; padding: .12rem .5rem;
-}
-.guest-hero-stats { display: flex; gap: 1.1rem; flex-wrap: wrap; }
-.ghs { display: flex; flex-direction: column; align-items: center; }
-.ghs-v { font-family: var(--font-title); font-weight: 900; font-size: 1.15rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.ghs-v.pos { color: #22c55e; }
-.ghs-v.neg { color: var(--red, #ef4444); }
-.ghs-l { font-size: .58rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: .15rem; }
+.une-duo { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
+.une-box { padding: 1.25rem 1.5rem; border-radius: 18px; background: var(--panel); border: 1px solid var(--border-soft); }
+.une-next { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+.une-next-date { font-family: var(--font-title); font-size: 1.5rem; line-height: 1.15; }
+.une-next-date::first-letter { text-transform: uppercase; }
+.une-next-btn { margin-top: .5rem; }
 
-.guest-list { display: flex; flex-direction: column; gap: .25rem; margin-top: .7rem; }
-.guest-row {
-  display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto auto; align-items: center; gap: .55rem;
-  padding: .4rem .55rem; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
-}
-.guest-rank { font-weight: 800; font-size: .78rem; color: var(--muted); text-align: center; }
-.guest-name { font-weight: 600; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.guest-meta { font-size: .72rem; color: var(--muted); }
-.guest-avg { font-family: var(--font-title); font-weight: 800; font-size: .9rem; font-variant-numeric: tabular-nums; }
-.guest-avg small { font-size: .58rem; font-weight: 600; color: var(--muted); }
-.guest-hero--link, .guest-row--link { text-decoration: none; color: inherit; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
-.guest-hero--link:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.guest-row--link:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.une-top { list-style: none; margin: 0; padding: .5rem 1.5rem; }
+.une-top li { display: flex; align-items: center; gap: .9rem; padding: .7rem 0; border-bottom: 1px solid var(--border-soft); }
+.une-top li:last-child { border-bottom: 0; }
+.une-rank { width: 1.75rem; height: 1.75rem; flex: none; display: inline-grid; place-items: center; border-radius: 50%; font-size: .8rem; font-weight: 700; background: var(--input); color: var(--muted); }
+.une-rank.r1 { background: #ca8a04; color: #fff; }
+.une-rank.r2 { background: #94a3b8; color: #fff; }
+.une-rank.r3 { background: #b45309; color: #fff; }
+.une-player { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.une-player strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.une-player small { font-size: .75rem; color: var(--muted); }
+.une-avg { font-family: var(--font-title); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.une-avg small { font-family: var(--font-body); font-size: .72rem; font-weight: 500; color: var(--muted); }
 
-/* ====== Responsive mobile — Pronostics & Invités ====== */
+@media (max-width: 900px) {
+  .une, .une-duo { grid-template-columns: 1fr; }
+}
 @media (max-width: 640px) {
-  .pronos-grid { gap: .9rem; }
-  .pronos-head { flex-wrap: wrap; gap: .15rem; }
-  .pronos-block-head { flex-wrap: wrap; gap: .25rem; }
-
-  /* Course au titre */
-  .tr-row { grid-template-columns: 1.3rem minmax(0, 1fr) auto auto; gap: .45rem; padding: .4rem .5rem; }
-  .tr-name { font-size: .82rem; }
-  .tr-moy { font-size: .85rem; }
-  .tr-gap { min-width: 2.8rem; font-size: .66rem; }
-
-  /* Affiches (un joueur par ligne) */
-  .pred-list { max-height: 50vh; }
-  .pred-row { padding: .6rem .65rem; }
-  .pred-pname { font-size: .86rem; }
-
-  /* Invité vedette : stats réparties sur toute la largeur */
-  .guest-hero { gap: .7rem; padding: .75rem .85rem; }
-  .guest-hero-id { width: 100%; }
-  .guest-hero-stats { width: 100%; justify-content: space-between; gap: .4rem; }
-  .ghs-v { font-size: 1.05rem; }
-  .ghs-l { font-size: .54rem; }
-
-  /* Liste des invités */
-  .guest-row { grid-template-columns: 1.3rem minmax(0, 1fr) auto; gap: .45rem; }
-  .guest-meta { display: none; }
-  .guest-avg { font-size: .85rem; }
-}
-
-@media (max-width: 380px) {
-  .guest-badge { display: none; }
-  .guest-hero-stats { gap: .25rem; }
-  .ghs-v { font-size: .95rem; }
+  .une { padding: 1.1rem; }
+  .une-box { padding: 1rem 1.1rem; }
+  .une-top { padding: .25rem 1.1rem; }
+  .une-date { display: block; margin: .2rem 0 0; }
 }
 </style>

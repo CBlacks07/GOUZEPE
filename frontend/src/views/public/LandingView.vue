@@ -107,22 +107,8 @@
       <Transition mode="out-in" enter-active-class="animate-fade-in-up animate-duration-fast" leave-active-class="animate-fade-out animate-duration-faster">
       <!-- eFootball -->
       <div v-if="feedGame === 'efoot'" key="efoot">
-        <h3 class="comp-sub">Derniers résultats <span v-if="latestDay?.day" class="comp-sub-day">· {{ fmtDate(latestDay.day) }}</span></h3>
+        <h3 class="comp-sub">Classement de la dernière journée <span v-if="latestDay?.day" class="comp-sub-day">· {{ fmtDate(latestDay.day) }}</span></h3>
         <div class="res-grid">
-          <!-- Champions -->
-          <div class="champs-col">
-            <m.div v-if="latestDay?.champions?.d1?.id" v-bind="rowReveal" :transition="stagger(0)" class="champ-card">
-              <TrophyIcon class="champ-crown-icon" />
-              <div class="champ-meta"><span class="champ-div">Champion D1</span><strong>{{ latestDay.champions.d1.id }}</strong></div>
-            </m.div>
-            <m.div v-if="latestDay?.champions?.d2?.id" v-bind="rowReveal" :transition="stagger(1)" class="champ-card">
-              <TrophyIcon class="champ-crown-icon" />
-              <div class="champ-meta"><span class="champ-div">Champion D2</span><strong>{{ latestDay.champions.d2.id }}</strong></div>
-            </m.div>
-            <div v-if="!latestDay?.champions?.d1?.id && !latestDay?.champions?.d2?.id" class="champ-empty">
-              Aucun champion enregistré.
-            </div>
-          </div>
           <!-- Top D1 -->
           <div class="mini-board">
             <div class="mini-head">Top D1</div>
@@ -205,7 +191,7 @@
       </m.div>
       <div class="discover-grid">
         <m.div v-bind="revealOnScroll" :transition="staggerScroll(0)" class="discover-wrap">
-        <RouterLink to="/palmares" v-tilt class="discover-card">
+        <RouterLink to="/palmares" class="discover-card">
           <TrophyIcon class="discover-ic" />
           <span class="discover-label">Palmarès</span>
           <p v-if="discoverChampion" class="discover-detail">Champion actuel : <strong>{{ discoverChampion }}</strong></p>
@@ -215,7 +201,7 @@
         </m.div>
 
         <m.div v-bind="revealOnScroll" :transition="staggerScroll(1)" class="discover-wrap">
-        <RouterLink to="/records" v-tilt class="discover-card">
+        <RouterLink to="/records" class="discover-card">
           <ZapIcon class="discover-ic" />
           <span class="discover-label">Records</span>
           <p v-if="discoverRecord" class="discover-detail">{{ discoverRecord }}</p>
@@ -225,7 +211,7 @@
         </m.div>
 
         <m.div v-bind="revealOnScroll" :transition="staggerScroll(2)" class="discover-wrap">
-        <RouterLink to="/membres" v-tilt class="discover-card">
+        <RouterLink to="/membres" class="discover-card">
           <UsersIcon class="discover-ic" />
           <span class="discover-label">Membres</span>
           <p class="discover-detail">{{ stats.players !== '—' ? stats.players + ' membre(s) actif(s)' : 'La communauté qui fait vivre le club' }}</p>
@@ -511,16 +497,8 @@ onMounted(async () => {
 
 /* ── Résultats ── */
 .res-grid { display: grid; gap: 1.1rem; grid-template-columns: 1fr; align-items: start; }
-.champs-col { display: grid; gap: 1rem; align-content: start; }
-.champ-card { display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.3rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-.champ-crown { font-size: 1.8rem; line-height: 1; }
-.champ-crown-icon { width: 1.5rem; height: 1.5rem; color: #eab308; }
-.champ-meta { display: flex; flex-direction: column; min-width: 0; }
-.champ-div { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
-.champ-card strong { font-family: var(--font-title); font-size: 1.3rem; letter-spacing: .02em; }
-.champ-empty { color: var(--muted); padding: 1rem 0; }
 
-.mini-board { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--card); }
+.mini-board { border: 1px solid var(--border-soft); border-radius: 16px; overflow: hidden; background: var(--panel); }
 .mini-empty { padding: .8rem 1rem; color: var(--muted); font-size: .85rem; }
 .mini-head { padding: .6rem 1rem; font-family: var(--font-title); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: .78rem; color: var(--muted); background: var(--panel); border-bottom: 1px solid var(--border); }
 .mini-row { display: flex; align-items: center; gap: .9rem; padding: .55rem 1rem; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); }
@@ -549,14 +527,15 @@ onMounted(async () => {
 .tk-duel-winner { color: var(--accent-l); font-weight: 700; }
 
 /* ── Découvrir le club ── */
-.discover-grid { display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
+.discover-grid { display: grid; gap: 0; grid-template-columns: 1fr; border: 1px solid var(--border-soft); border-radius: 18px; background: var(--panel); overflow: hidden; }
+.discover-wrap + .discover-wrap { border-top: 1px solid var(--border-soft); }
 .discover-card {
   display: flex; flex-direction: column; align-items: flex-start; gap: .3rem;
-  padding: 1.4rem 1.3rem; border: 1px solid var(--border); border-radius: 16px;
-  background: var(--card); text-decoration: none; color: var(--text);
-  transition: transform .18s, border-color .18s, box-shadow .18s;
+  padding: 1.5rem 1.6rem; border: 0; border-radius: 0;
+  background: transparent; text-decoration: none; color: var(--text);
+  transition: background .18s;
 }
-@media (hover: hover) { .discover-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); box-shadow: 0 14px 30px rgba(3,8,24,.35); } }
+@media (hover: hover) { .discover-card:hover { background: rgba(var(--accent-rgb), .06); } }
 .discover-ic { width: 1.7rem; height: 1.7rem; color: var(--accent-l); margin-bottom: .3rem; }
 .discover-label { font-family: var(--font-title); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; font-size: 1.05rem; }
 .discover-detail { color: var(--muted); font-size: .85rem; margin: 0; line-height: 1.4; min-height: 2.6em; }
@@ -589,6 +568,7 @@ onMounted(async () => {
 @media (min-width: 720px) {
   .univers-grid { grid-template-columns: 1fr 1fr; }
   .discover-grid { grid-template-columns: repeat(3, 1fr); }
+  .discover-wrap + .discover-wrap { border-top: 0; border-left: 1px solid var(--border-soft); }
   .tourn-grid { grid-template-columns: repeat(2, 1fr); }
   .res-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -598,7 +578,7 @@ onMounted(async () => {
   .lnav-links { display: flex; }
   .btn-login { display: inline-flex; }
   .tourn-grid { grid-template-columns: repeat(3, 1fr); }
-  .res-grid { grid-template-columns: minmax(260px, 1fr) 1fr 1fr; }
+  .res-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .uni-card, .tourn-card { transition: none; }

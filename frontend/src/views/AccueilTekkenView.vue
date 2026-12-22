@@ -58,11 +58,12 @@
       </section>
 
       <!-- Mon classement rapide -->
-      <section v-if="myLadder" class="card reveal delay-1">
-        <div class="mini-head">
-          <h3 class="font-semibold">Mon classement</h3>
+      <section v-if="myLadder" class="gz-section tkh-sec reveal delay-1" aria-labelledby="tkh-me">
+        <div class="gz-section-head">
+          <h2 id="tkh-me" class="gz-section-title">Mon classement</h2>
+          <router-link to="/tekken-ladder" class="gz-section-link">Voir le ladder</router-link>
         </div>
-        <div class="my-rank-row">
+        <div class="tkh-box my-rank-row">
           <div class="my-rank-elo">
             <span class="my-rank-label">ELO</span>
             <span class="my-rank-val">{{ myLadder.elo }}</span>
@@ -71,7 +72,7 @@
             <span class="my-stat"><span class="my-stat-n win">{{ myLadder.wins }}</span> V</span>
             <span class="my-stat"><span class="my-stat-n loss">{{ myLadder.losses }}</span> D</span>
             <span class="my-stat">Série : <strong :class="myLadder.streak > 0 ? 'win' : myLadder.streak < 0 ? 'loss' : ''">
-              {{ myLadder.streak > 0 ? 'W' + myLadder.streak : myLadder.streak < 0 ? 'L' + Math.abs(myLadder.streak) : '--' }}
+              {{ myLadder.streak > 0 ? myLadder.streak + ' V' : myLadder.streak < 0 ? Math.abs(myLadder.streak) + ' D' : '-' }}
             </strong></span>
             <span class="my-stat">Record : <strong>{{ myLadder.peak_elo }}</strong></span>
           </div>
@@ -79,13 +80,14 @@
       </section>
 
       <!-- Derniers duels -->
-      <section class="card reveal delay-1">
-        <div class="mini-head">
-          <h3 class="font-semibold">Derniers duels</h3>
+      <section class="gz-section tkh-sec reveal delay-1" aria-labelledby="tkh-duels">
+        <div class="gz-section-head">
+          <h2 id="tkh-duels" class="gz-section-title">Derniers duels</h2>
+          <router-link to="/tekken-ladder" class="gz-section-link">Tous les duels</router-link>
         </div>
-        <div v-if="loadingDuels" class="text-sm" style="color:var(--muted)">Chargement...</div>
-        <div v-else-if="!duels.length" class="text-sm" style="color:var(--muted)">Aucun duel enregistré.</div>
-        <div v-else class="duels-feed">
+        <div v-if="loadingDuels" class="tkh-box tkh-muted">Chargement…</div>
+        <div v-else-if="!duels.length" class="tkh-box tkh-muted">Aucun duel enregistré pour l'instant.</div>
+        <div v-else class="tkh-box duels-feed">
           <div v-for="d in duels.slice(0, 6)" :key="d.id" class="duel-row">
             <span class="duel-date">{{ fmtDate(d.played_at) }}</span>
             <span :class="{ 'duel-winner': d.winner_id === d.p1_id }" class="duel-name">{{ d.p1_name }}</span>
@@ -96,10 +98,10 @@
       </section>
 
       <!-- Tournoi en cours -->
-      <section v-if="liveTournament" class="card reveal delay-2">
-        <div class="mini-head">
-          <h3 class="font-semibold">Tournoi en cours</h3>
-          <router-link to="/tekken-tournois" class="text-xs font-semibold" style="color:var(--accent-l)">Voir tout</router-link>
+      <section v-if="liveTournament" class="gz-section tkh-sec reveal delay-2" aria-labelledby="tkh-live">
+        <div class="gz-section-head">
+          <h2 id="tkh-live" class="gz-section-title">Tournoi en cours</h2>
+          <router-link to="/tekken-tournois" class="gz-section-link">Tous les tournois</router-link>
         </div>
         <router-link to="/tekken-tournois" class="live-tournament-banner">
           <span class="live-dot-sm"></span>
@@ -108,17 +110,6 @@
         </router-link>
       </section>
 
-      <!-- Raccourcis -->
-      <nav class="quick-grid reveal delay-2" aria-label="Raccourcis">
-        <router-link v-for="q in quickLinks" :key="q.to" :to="q.to" class="quick-card">
-          <span class="quick-card-ic" aria-hidden="true"><component :is="q.icon" class="w-5 h-5" /></span>
-          <span class="quick-card-text">
-            <span class="quick-card-label">{{ q.label }}</span>
-            <span class="quick-card-desc">{{ q.desc }}</span>
-          </span>
-          <ChevronRightIcon class="quick-card-go" aria-hidden="true" />
-        </router-link>
-      </nav>
 
       </div>
     </div>
@@ -132,14 +123,7 @@ import { useAPI, resolveBaseURL } from '@/composables/useAPI'
 import { loadHomeMedia } from '@/composables/useClubMedia'
 import { useGameStore } from '@/stores/game'
 import { useSiteSettings, DEFAULTS } from '@/stores/siteSettings'
-import { BarChart2Icon, UserIcon, TrophyIcon, CalendarDaysIcon, ChevronRightIcon } from 'lucide-vue-next'
 
-const quickLinks = [
-  { to: '/tekken/journees', label: 'Journées', desc: 'Le championnat du club', icon: CalendarDaysIcon },
-  { to: '/tekken-ladder',   label: 'Ladder',   desc: 'Classement ELO',          icon: BarChart2Icon },
-  { to: '/tekken-tournois', label: 'Tournois', desc: 'Tableaux et résultats',   icon: TrophyIcon },
-  { to: '/profil',          label: 'Mon espace', desc: 'Tes stats et réglages', icon: UserIcon },
-]
 
 const api = useAPI()
 const game = useGameStore()
@@ -334,25 +318,6 @@ onUnmounted(() => {
 .duel-winner { color: var(--accent-l); }
 
 /* Quick cards */
-.quick-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-.quick-card {
-  display: flex; align-items: center; gap: .85rem;
-  padding: .9rem 1rem; border-radius: 16px;
-  border: 1px solid var(--border-soft); background: var(--panel);
-  text-decoration: none; color: var(--text);
-  transition: border-color .15s, background .15s;
-}
-.quick-card:hover { border-color: rgba(var(--accent-rgb), .45); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
-.quick-card-ic {
-  width: 2.5rem; height: 2.5rem; flex: none; border-radius: 12px;
-  display: inline-flex; align-items: center; justify-content: center;
-  color: var(--accent-l); background: rgba(var(--accent-rgb), .14);
-}
-.quick-card-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.quick-card-label { font-weight: 700; }
-.quick-card-desc { font-size: .82rem; color: var(--muted); }
-.quick-card-go { width: 1rem; height: 1rem; flex: none; color: var(--muted); }
-@media (max-width: 639px) { .quick-grid { grid-template-columns: 1fr 1fr; gap: .5rem; } .quick-card-go, .quick-card-desc { display: none; } .quick-card { padding: .7rem .75rem; } }
 
 .live-tournament-banner {
   display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem;
@@ -364,4 +329,12 @@ onUnmounted(() => {
 .live-dot-sm { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulse 1.5s infinite; flex-shrink: 0; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
+
+/* Bandeau allégé et sections sans cartes empilées */
+.hero-section { padding: clamp(16px, 2.4vw, 28px); }
+.hero-photo-frame { flex-basis: clamp(64px, 6.5vw, 92px); height: clamp(64px, 6.5vw, 92px); }
+.hero-visual { flex-basis: clamp(120px, 13vw, 170px); height: clamp(120px, 13vw, 170px); }
+.tkh-sec { margin-top: .5rem; }
+.tkh-box { padding: 1.1rem 1.4rem; border-radius: 18px; background: var(--panel); border: 1px solid var(--border-soft); }
+.tkh-muted { color: var(--muted); font-size: .9rem; }
 </style>
