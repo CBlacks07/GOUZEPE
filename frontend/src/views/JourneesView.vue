@@ -24,7 +24,7 @@
 
           <div class="day-toolbar-right">
             <!-- Recherche rapide -->
-            <div class="day-search-wrap">
+            <div class="day-search-wrap" :class="{ open: searchOpen }">
               <input v-model="matchSearch" type="text" class="input day-search-input"
                      placeholder="Chercher un joueur…" @keydown.enter="searchMatch" />
               <select v-model="matchSearchDiv" class="input day-search-div" aria-label="Division">
@@ -36,6 +36,12 @@
                 <SearchIcon class="w-3.5 h-3.5" />
               </button>
             </div>
+
+            <!-- Mobile : la recherche se replie derrière une loupe -->
+            <button type="button" class="btn text-xs p-2 day-search-toggle" :class="{ 'pronos-toggle-on': searchOpen }"
+                    :aria-expanded="String(searchOpen)" aria-label="Chercher un joueur" @click="searchOpen = !searchOpen">
+              <SearchIcon class="w-3.5 h-3.5" />
+            </button>
 
             <!-- Actions courantes -->
             <button @click="printDaySheet" class="btn text-xs gap-1" title="Imprimer">
@@ -53,9 +59,9 @@
 
             <RouterLink v-if="auth.isAdmin && !canEdit"
                         :to="{ path: '/admin/journees', query: selectedDate ? { day: selectedDate } : {} }"
-                        class="btn-primary text-xs gap-1" title="Saisir / modifier cette journée">
+                        class="btn-primary text-xs gap-1" title="Saisir / modifier cette journée" aria-label="Modifier cette journée">
               <PencilIcon class="w-3.5 h-3.5" />
-              <span>Modifier</span>
+              <span class="hidden sm:inline">Modifier</span>
             </RouterLink>
 
             <!-- Actions admin -->
@@ -750,6 +756,7 @@ const matchSort = reactive({
 const matchSearch    = ref('')
 const matchSearchDiv = ref('all')
 const matchSearchInfo = ref('')
+const searchOpen = ref(false) // mobile : champ de recherche replié par défaut
 const highlightSet   = ref(new Set())
 const lastEditAt = ref(0)
 let syncTimer = null
@@ -1898,7 +1905,7 @@ button[title] {
   background: var(--panel);
   border: 1px solid rgba(148,163,184,.14); border-radius: 14px;
   padding: .75rem 1rem;
-  position: sticky; top: 60px; z-index: 10;
+  position: sticky; top: calc(4rem + 4px); z-index: 10;
   /* fond opaque + bande masquant l'espace entre la nav et la barre : le contenu ne transparait plus */
   box-shadow: 0 -8px 0 var(--bg), 0 10px 18px -10px rgba(0,0,0,.45);
 }
@@ -1912,6 +1919,23 @@ button[title] {
 .day-search-wrap { display: flex; align-items: center; gap: .3rem; }
 .day-search-input { width: 140px !important; font-size: .8rem; }
 .day-search-div { width: 72px !important; font-size: .78rem; }
+.day-search-toggle { display: none; }
+
+/* Mobile : deux lignes au plus (date + statut, puis actions en icônes) ; la recherche s'ouvre sur sa propre ligne */
+@media (max-width: 640px) {
+  .day-toolbar { padding: .5rem .6rem; gap: .45rem; border-radius: 12px; }
+  .day-toolbar-left { width: 100%; flex-wrap: nowrap; gap: .5rem; }
+  .day-date-input { flex: 1; min-width: 0; width: auto !important; min-height: 2.25rem; }
+  .day-status-pill { font-size: .62rem; padding: 3px 8px; }
+  .day-date-wrap { flex: 1; min-width: 0; display: flex; }
+  .day-toolbar-right { width: 100%; margin-left: 0; justify-content: flex-end; gap: .3rem; }
+  .day-toolbar-right .btn, .day-toolbar-right .btn-primary, .day-danger-menu summary { min-height: 2.25rem; padding-inline: .5rem; }
+  .day-toolbar-right .day-publish { padding-inline: .8rem; }
+  .day-search-toggle { display: inline-flex; margin-right: auto; }
+  .day-search-wrap { display: none; }
+  .day-search-wrap.open { display: flex; order: -1; flex-basis: 100%; }
+  .day-search-wrap.open .day-search-input { flex: 1; min-width: 0; width: auto !important; }
+}
 
 /* Dropdown danger menu */
 .day-publish { font-weight: 700; padding-inline: 1rem; box-shadow: 0 3px 12px rgba(var(--accent-rgb), .35); }
